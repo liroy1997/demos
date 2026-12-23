@@ -30,7 +30,7 @@ button.num{background:none;border:0;padding:0;cursor:pointer}.num{direction:ltr;
 .btn:hover{background:#1b3d62}.btn svg{flex:none}
 .btn.y{background:var(--yel);color:var(--ink)}.btn.y:hover{background:#f0c974}
 /* ---- the house */
-.film{height:460vh;position:relative}
+.film{height:410vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:linear-gradient(#c3d3e0,#edf1f1 62%,var(--ink) 62%)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 header{pointer-events:none;position:absolute;inset:0 0 auto;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:20px var(--pad)}
@@ -49,10 +49,10 @@ h1 .l{display:inline-block}h1 .ln{display:inline}
 .cap{position:absolute;z-index:4;bottom:0;right:0;background:var(--ink);color:#fff;padding:26px var(--pad) 30px 44px;max-width:min(560px,100%);opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,transform .35s,visibility .35s}
 .cap.on{opacity:1;visibility:visible;transform:none}
 .cap h2{font-size:calc(50px*var(--fs));margin-bottom:14px}.key{list-style:none;padding:0;display:grid;gap:6px}.key li{display:flex;align-items:center;gap:14px}.key i{width:44px;height:9px;border-radius:9px;flex:none}
-#flow{position:absolute;width:100%;height:100%;z-index:1;opacity:0;transition:opacity .5s;pointer-events:none}
+#flow{visibility:hidden;position:absolute;width:100%;height:100%;z-index:1;opacity:0;transition:opacity .5s;pointer-events:none}.map:not(.on)~#flow path{animation:none}
 #flow path{fill:none;stroke:#fff;stroke-linecap:round;stroke-dasharray:.1 var(--g,26);animation:go 1.3s linear infinite}
 @keyframes go{to{stroke-dashoffset:calc(-.1px - 1px*var(--g,26))}}
-.map{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}.map.on{opacity:1;visibility:visible}.map.on~#flow{opacity:.95}
+.map{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}.map.on{opacity:1;visibility:visible}.map.on~#flow{opacity:.95;visibility:visible}
 .pin{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .pin::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--yel);border:5px solid var(--ink);box-shadow:0 0 0 3px #fff;transition:transform .2s}
 .pin:hover::before,.pin:focus-visible::before,.pin.hot::before{transform:scale(1.45)}
@@ -98,7 +98,7 @@ footer button{background:none;border:0;text-decoration:underline;text-underline-
 .still .floor{transform:none!important}.still .floor,.still .under{bottom:0!important}
 @media(max-width:760px){
  :root{--bar:70px}
- .film{height:400vh}header{padding-top:14px}.logo span{font-size:calc(15px*var(--fs))}
+ .film{height:370vh}header{padding-top:14px}.logo span{font-size:calc(15px*var(--fs))}
  .floor{display:block;bottom:var(--bar);padding:18px var(--pad) 20px}.floor .act{display:none}.floor p{font-size:calc(18px*var(--fs))}
  .cap{bottom:var(--bar);padding:20px var(--pad);left:0}.cap h2{font-size:calc(42px*var(--fs))}
  .under{bottom:var(--bar);padding-bottom:16px}.under h2{font-size:calc(min(11.6vw,6.4svh)*min(var(--fs),1.1))}.names{gap:0 20px;margin:0}
@@ -151,6 +151,8 @@ footer button{background:none;border:0;text-decoration:underline;text-underline-
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=document.documentElement,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 /* places in the house: name, position in the wide and tall picture (0-1), text */
 const POS={"d": {"boiler": [0.5919, 0.0882], "shower": [0.4578, 0.4649], "basin": [0.557, 0.5486], "wc": [0.6408, 0.5844], "kitchen": [0.2737, 0.5829], "valve": [0.7975, 0.5966], "sewer": [0.5164, 0.7456]}, "m": {"boiler": [0.5553, 0.0716], "shower": [0.151, 0.395], "basin": [0.4488, 0.4669], "wc": [0.7047, 0.4976], "sewer": [0.33, 0.635]}},FLOW={"d": [[2.6, "M2393.2 462.4L796.3 462.4L796.3 315.5L721.9 315.5"], [2.6, "M692.8 346.4L452.3 346.4L452.3 294.1"], [2.6, "M615.7 346.4L615.7 179.8"], [2.6, "M601.3 179.8L601.3 338.6L464.1 338.6L464.1 294.1"], [3.6, "M168.5 407.4L1336.8 448.3"]], "m": [[8, "M6036.4 1400.8L1180.8 1400.8L1180.8 954.2L954.5 954.2"], [8, "M866.9 1047.6L137.0 1047.6L137.0 889.0"], [8, "M632.9 1047.6L632.9 542.0"], [8, "M589.3 542.0L589.3 1023.8L172.7 1023.8L172.7 889.0"], [13, "M-726.5 1233.4L2823.3 1357.6"]]};
+/* how far down the scroll each frame sits, so the picture always moves at an even pace */
+const PACE={"d":[0.0,0.011,0.022,0.0367,0.0586,0.0882,0.1229,0.16,0.1969,0.2286,0.2496,0.2657,0.2834,0.3046,0.3286,0.3551,0.3829,0.4117,0.4406,0.4699,0.5004,0.5311,0.5634,0.5994,0.6375,0.6753,0.7117,0.7467,0.7799,0.8115,0.8413,0.8688,0.8941,0.9168,0.9366,0.9534,0.9671,0.978,0.989,1.0],"m":[0.0,0.0131,0.0274,0.0565,0.0984,0.1457,0.1901,0.2284,0.2556,0.2718,0.2869,0.3067,0.3305,0.3574,0.3891,0.4284,0.473,0.5166,0.5602,0.6018,0.642,0.6818,0.722,0.7622,0.8002,0.8352,0.8672,0.8956,0.9213,0.9433,0.9607,0.9738,0.9869,1.0]};
 const P=[
  ['boiler','דוד השמש','מים שיורדים מהגג, דוד שלא מחמם, או ברז ביטחון שמטפטף בלי הפסקה.','מכבים את מתג הדוד. אם יורדים מים, סוגרים גם את ברז הכניסה שליד הדוד.','דוד שמש ודוד חשמל עם צינור קר וצינור חם'],
  ['shower','המקלחת','לחץ חלש, ראש שמטפטף, או כתם רטוב בקיר שמעבר. הצינור למעלה עובר בתוך הקיר, אז לפעמים רואים את המים דווקא בחדר הסמוך.','לא מתקלחים שם בינתיים. מצלמים את הכתם עכשיו, ושוב בעוד שעה. לפי ההבדל אפשר להבין כמה זה דולף.','ברז מקלחת, ומאחוריו הצינורות שבקיר'],
@@ -165,16 +167,20 @@ const qTall=matchMedia('(max-width:760px) and (orientation:portrait)');let mob,N
 const C=$('#c'),X=$('#x'),MC=$('#m');
 function pic(src,cb,n=0){const m=new Image;m.onload=()=>{(m.decode?m.decode():Promise.resolve()).catch(()=>{}).then(()=>cb(m))};m.onerror=()=>{if(n<3)setTimeout(()=>pic(src,cb,n+1),900)};m.src=src;return m}
 class Seq{constructor(dir,n){this.dir=dir;this.n=n;this.im=[]}
+ /* frames are decoded once, off the main thread, and stay decoded: drawing them while scrolling costs almost nothing */
  load(){if(this.on)return;this.on=1;const o=[];for(const s of[16,8,4,2,1])for(let i=0;i<this.n;i+=s)if(!o.includes(i))o.push(i);o.splice(1,0,this.n-1);const q=[...new Set(o)];
-  const nx=()=>{const i=q.shift();if(i===undefined||this.dead)return;pic(`${this.dir}/${String(i).padStart(2,'0')}.webp`,m=>{this.im[i]=m;last='';tick();nx()})};for(let k=0;k<4;k++)nx()}
- near(i){for(let d=0;d<this.n;d++){if(this.im[i-d])return this.im[i-d];if(this.im[i+d])return this.im[i+d]}}}
-function films(){if(seq)seq.dead=1;mob=qTall.matches;const p=mob?'m':'d';N=mob?34:40;AR=mob?2:.5625;seq=new Seq(p,N);HI={};for(const k of['hero','open','end'])pic(`img/${p}_${k}.webp`,m=>{HI[k]=m;last='';sizeAll();if(k==='open')seq.load()});last='';seat()}
+  const nx=()=>{const i=q.shift();if(i===undefined||this.dead)return;const src=`${this.dir}/${String(i).padStart(2,'0')}.webp`,ok=m=>{if(this.dead){m.close&&m.close();return}this.im[i]=m;last='';tick();nx()};
+   (self.createImageBitmap?fetch(src).then(r=>r.ok?r.blob():Promise.reject()).then(b=>createImageBitmap(b)):Promise.reject()).then(ok,()=>pic(src,ok))};for(let k=0;k<6;k++)nx()}
+ drop(){this.dead=1;for(const m of this.im)m&&m.close&&m.close();this.im=[]}
+ near(i){for(let d=0;d<this.n;d++){if(this.im[i-d])return i-d;if(this.im[i+d])return i+d}return-1}}
+function films(){if(seq)seq.drop();mob=qTall.matches;const p=mob?'m':'d';N=mob?34:40;AR=mob?2:.5625;seq=new Seq(p,N);HI={};for(const k of['hero','open','end'])pic(`img/${p}_${k}.webp`,async m=>{const own=seq;try{m=await createImageBitmap(m)}catch{}if(own.dead)return;HI[k]=m;last='';sizeAll();if(k==='open')seq.load()});last='';seat()}
 /* same crop for every layer: full width or height, anchored to the top */
 const cover=()=>{const W=C.clientWidth,H=C.clientHeight,w=Math.max(W,H/AR);return{x:(W-w)/2,y:0,w,h:w*AR,W,H}};
 /* on a low screen the whole house steps back a little, so the pipes underground stay clear of the text */
 function rect(e=0){const r=cover();if(!e)return r;const room=(r.H-(still?0:$('.mbar').offsetHeight)-$('.under').offsetHeight-6)/(mob?.67:.84);if(room>=r.h)return r;const w=room/AR,x=mob?r.W-w:(r.W-w)/2,k=(a,b)=>a+(b-a)*e;return{...r,x:k(r.x,x),w:k(r.w,w),h:k(r.h,room)}}
 const back=i=>{const t=cl((i/(N-1)-.22)/.78);return t*t*t*(t*(6*t-15)+10)};
-const dpr=()=>Math.min(devicePixelRatio||1,2);
+/* the pictures are 1920 wide at most, a bigger canvas is only slower */
+const dpr=()=>Math.min(devicePixelRatio||1,2,Math.max(1,1920/innerWidth));
 function size(c){const d=dpr(),w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(w&&(c.width!==w||c.height!==h)){c.width=w;c.height=h;last=''}}
 /* the camera move of the render (centre x, centre z, width in metres), so two neighbouring frames can be lined up exactly */
 function view(i){const K=mob?[[2.62,1.03,2.3],[2.35,.55,5]]:[[2.1,1.34,4.12],[1.25,1.3,15.2]],e=back(i),w=K[0][2]*(K[1][2]/K[0][2])**e,f=(w-K[0][2])/(K[1][2]-K[0][2]);return[K[0][0]+(K[1][0]-K[0][0])*f,K[0][1]+(K[1][1]-K[0][1])*f,w]}
@@ -213,15 +219,17 @@ function spot(id,b){const p=P.find(q=>q[0]===id),d=$('#spot'),r=($(`.pin[data-id
 $('#back').onclick=()=>$('#spot').close();
 /* ---- scroll */
 const film=$('#film'),prog=()=>{const r=film.getBoundingClientRect();return cl(-r.top/(r.height-innerHeight))};
-function paint(){req=0;
+function where(p){const T=PACE[mob?'m':'d'],x=cl(p/.87);let a=0,b=N-1;while(b-a>1){const c=a+b>>1;T[c]<=x?a=c:b=c}return a+cl((x-T[a])/(T[b]-T[a]))}
+let clock=0;
+function paint(now=performance.now()){req=0;
  if(still){at=0;put(C,HI.hero);at=N-1;put(MC,HI.end);at=0;scan();return}
  const p=prog();if(film.getBoundingClientRect().bottom<-60)return;
- const u=cl((p-.015)/.70),t=u*(N-1);if(cur===undefined||Math.abs(t-cur)>14)cur=t;cur+=(t-cur)*.28;if(Math.abs(t-cur)<.03)cur=t;else tick();
+ const t=where(p),dt=Math.min(50,now-clock);clock=now;if(cur===undefined)cur=t;cur+=(t-cur)*(1-Math.exp(-dt/60));if(Math.abs(t-cur)<.03)cur=t;else tick();
  const key=cur.toFixed(2);
  if(key!==last){last=key;at=cur;
   if(cur<.02&&HI.hero)put(C,HI.hero);else if(cur>N-1.02&&HI.end)put(C,HI.end);
-  else{const i=Math.floor(cur),a=seq.im[i],b=seq.im[i+1],k=cur-i;if(a&&b&&k>.02){put(C,b,1,1,i+1,cur);put(C,a,1-k,0,i,cur)}else put(C,a||seq.near(i)||HI.hero)}}
- const f=cur/(N-1),hero=f<.004;X.style.opacity=sc.style.opacity=cl(1-f*40);sc.style.visibility=f>.025?'hidden':'visible';if(f<.03)scan();
+  else{const i=Math.floor(cur),a=seq.im[i],b=seq.im[i+1],k=cur-i;if(a&&b&&k>.02){put(C,b,1,1,i+1,cur);put(C,a,1-k,0,i,cur)}else if(a)put(C,a);else{/* not here yet: the closest frame, lined up with where the camera is now */const n=seq.near(i);n<0?put(C,HI.hero):put(C,seq.im[n],1,1,n,cur)}}}
+ const f=cur/(N-1),hero=f<.004;X.style.opacity=sc.style.opacity=cl(1-f*40);sc.style.visibility=X.style.visibility=f>.025?'hidden':'visible';if(f<.03)scan();
  $$('#t .l').forEach(l=>{const r=+l.dataset.r,k=cl((f-.02-Math.abs(r)*.05)/.17),e=k*k;l.style.transform=k?`translate(${r*40*k}px,${e*105}vh) rotate(${r*170*k}deg)`:'';l.style.visibility=k>=1?'hidden':''});
  $('header').style.visibility=f>.12&&mob?'hidden':'visible';
  const fl=$('#floor');fl.style.transform=`translateY(${cl(f/.09)*(100+(mob?60:0))}%)`;fl.style.visibility=f>.09?'hidden':'visible';
