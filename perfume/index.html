@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>נהרה · בית בשמים (אתר הדגמה)</title>
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website"><meta property="og:locale" content="he_IL"><meta property="og:title" content="נהרה, בית בשמים"><meta property="og:description" content="אתר לדוגמה למוצר אחד. מותג בדיוני."><meta property="og:url" content="https://liroy1997.github.io/demos/perfume/"><meta property="og:image" content="https://liroy1997.github.io/demos/perfume/og.jpg">
+<script>{let s;try{s=localStorage['sample-still']}catch{}if(s==='1'||(s!=='0'&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('still')}</script>
+<meta name="description" content="אתר הדגמה קולנועי למותג בשמים בדיוני: שוט אחד רציף, בקבוק אחד, חמישה פרקים.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --peach:#f6d2b8; --cream:#fff7f0; --cocoa:#3a2218; --cocoa-2:#6b4a3a; --gold:#b8862f; --gold-2:#e2b45f;
+  --serif:"Frank Ruhl Libre",serif; --sans:"Heebo",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--peach)}
+body{font-family:var(--sans);color:var(--cocoa);background:var(--peach);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+
+/* ---------- preloader ---------- */
+#loader{position:fixed;inset:0;z-index:50;background:var(--peach);display:grid;place-items:center;transition:opacity .9s ease,visibility .9s}
+#loader.done{opacity:0;visibility:hidden}
+#loader .lw{text-align:center}
+#loader .lg{font-family:var(--serif);font-weight:300;font-size:clamp(44px,7vw,84px);letter-spacing:.02em;color:var(--cocoa)}
+#loader .bar{width:min(240px,50vw);height:1px;background:rgba(58,34,24,.15);margin:22px auto 10px;position:relative;overflow:hidden}
+#loader .bar i{position:absolute;inset:0;transform-origin:right;transform:scaleX(0);background:var(--gold)}
+#loader .pc{font-size:12px;letter-spacing:.3em;color:var(--cocoa-2)}
+
+/* ---------- header ---------- */
+header{position:fixed;top:0;inset-inline:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:calc(22px + env(safe-area-inset-top)) clamp(18px,4vw,48px) 22px;pointer-events:none}
+header>*{pointer-events:auto}
+.logo{font-family:var(--serif);font-size:26px;font-weight:400;letter-spacing:.04em;color:var(--cocoa);text-decoration:none}
+.logo small{font-family:var(--sans);font-size:10px;letter-spacing:.32em;display:block;color:var(--cocoa-2);margin-top:-2px}
+nav{display:flex;gap:28px;font-size:13px;letter-spacing:.08em}
+nav a{color:var(--cocoa);text-decoration:none;opacity:.75;transition:opacity .3s}
+nav a:hover{opacity:1}
+.bag{font-size:13px;border:1px solid rgba(58,34,24,.25);border-radius:40px;padding:9px 18px;color:var(--cocoa);text-decoration:none;backdrop-filter:blur(8px);background:rgba(255,247,240,.35)}
+
+/* ---------- the single continuous shot ---------- */
+#film{position:relative;height:1000vh}
+#stage{position:sticky;top:0;height:100vh;height:100svh;width:100%;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.grain{position:absolute;inset:-50%;pointer-events:none;opacity:.035;z-index:3;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.vig{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(120,60,30,.16))}
+
+/* chapter rail (right side = start in RTL) */
+.rail{position:absolute;z-index:6;inset-inline-start:clamp(16px,3vw,40px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:18px}
+.rail div{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.22em;color:var(--cocoa-2);opacity:.45;transition:opacity .5s}
+.rail div b{display:block;width:18px;height:1px;background:currentColor;transition:width .5s,background .5s}
+.rail div.on{opacity:1;color:var(--cocoa)}
+.rail div.on b{width:44px;background:var(--gold)}
+.prog{position:absolute;z-index:6;bottom:0;inset-inline:0;height:2px;background:rgba(58,34,24,.08)}
+.prog i{position:absolute;inset:0;background:linear-gradient(90deg,var(--gold-2),var(--gold));transform-origin:right;transform:scaleX(0)}
+
+/* chapter copy */
+.ch{position:absolute;z-index:5;pointer-events:none;opacity:0;visibility:hidden}
+.ch .ey{font-size:12px;letter-spacing:.34em;color:var(--gold);margin-bottom:16px;font-weight:500}
+.ch h2,.ch h1{font-family:var(--serif);font-weight:300;line-height:.98;letter-spacing:-.01em;color:var(--cocoa)}
+.ch p{font-size:clamp(15px,1.15vw,18px);line-height:1.65;color:var(--cocoa-2);max-width:34ch;margin-top:18px;font-weight:300}
+.split-mask{overflow:hidden;display:block;padding-bottom:.06em}
+
+#c1{inset-inline-end:clamp(20px,6vw,90px);bottom:clamp(60px,12vh,130px);text-align:left}
+#c1 h1{font-size:clamp(34px,4.2vw,64px)}
+#c1 .cue{margin-top:28px;display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.3em;color:var(--cocoa-2);justify-content:flex-end}
+#c1 .cue i{width:1px;height:42px;background:linear-gradient(var(--cocoa),transparent);animation:cue 2s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
+#c1 p{margin-inline-start:auto}
+
+#c2,#c3,#c4{inset-inline-start:clamp(170px,14vw,240px);top:50%;transform:translateY(-50%)}
+#c2{inset-inline-start:auto;inset-inline-end:clamp(24px,6vw,96px);top:24%;transform:none;text-align:left}
+#c2 p{margin-inline-start:auto}
+#c4{inset-inline-start:auto;inset-inline-end:clamp(24px,6vw,96px);text-align:left}
+#c4 .eng{justify-content:flex-end}
+#c2 h2,#c3 h2,#c4 h2{font-size:clamp(40px,5.4vw,88px)}
+#c5{inset-inline:0;top:clamp(84px,13vh,140px);text-align:center}
+#c5 h2{font-size:clamp(36px,4.6vw,72px)}
+#c5 p{margin-inline:auto}
+
+/* hotspots that follow the rendered product (anchors from Blender) */
+.hs{position:absolute;z-index:6;pointer-events:none;opacity:0;left:0;top:0;will-change:transform}
+.hs.off{display:none!important}
+.hs .dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--cream);box-shadow:0 0 0 5px rgba(255,247,240,.35),0 2px 10px rgba(80,40,20,.25)}
+.hs .ln{position:absolute;height:1px;background:var(--cocoa);width:0;top:0}
+.hs .lb{position:absolute;top:-12px;white-space:nowrap;font-size:13px;line-height:1.35;color:var(--cocoa)}
+.hs .lb b{display:block;font-family:var(--serif);font-weight:400;font-size:19px}
+.hs.l .ln{right:8px}.hs.l .lb{right:96px;text-align:right}
+.hs.r .ln{left:8px}.hs.r .lb{left:96px;text-align:left;direction:rtl}
+
+/* glass note cards (essence) */
+.notes{display:flex;flex-direction:column;gap:12px;margin-top:26px}
+.note{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:18px;background:rgba(255,247,240,.38);border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 10px 30px rgba(120,60,30,.08);width:min(340px,80vw)}
+.note i{width:34px;height:34px;border-radius:50%;flex:none}
+.note b{font-family:var(--serif);font-weight:400;font-size:19px;display:block}
+.note span{font-size:13px;color:var(--cocoa-2)}
+
+/* engraving */
+#c4{pointer-events:auto}
+.eng{margin-top:26px;display:flex;gap:10px;align-items:center}
+.eng input{font:inherit;font-size:17px;width:min(250px,60vw);padding:14px 18px;border-radius:40px;border:1px solid rgba(58,34,24,.2);background:rgba(255,247,240,.6);backdrop-filter:blur(10px);color:var(--cocoa);outline:none;text-align:right}
+.eng input:focus{border-color:var(--gold)}
+.eng small{display:block;font-size:12px;color:var(--cocoa-2);margin-top:10px;letter-spacing:.04em}
+#plateName{position:absolute;z-index:4;left:0;top:0;pointer-events:none;opacity:0;font-family:var(--serif);font-weight:500;white-space:nowrap;display:flex;align-items:center;justify-content:center;border-radius:3px;
+  background:linear-gradient(180deg,#f3d08f,#dcaa5c 55%,#eac27a);box-shadow:inset 0 1px 0 rgba(255,245,215,.8),inset 0 -1px 0 rgba(120,70,20,.35);
+  color:#7a5220;text-shadow:0 1px 0 rgba(255,236,190,.75),0 -1px 0 rgba(80,45,10,.35);transform-origin:center;letter-spacing:.02em}
+
+/* collection labels */
+.prod{position:absolute;z-index:6;opacity:0;left:0;top:0;text-align:center;transform:translate(-50%,0);pointer-events:auto}
+.prod b{font-family:var(--serif);font-weight:400;font-size:clamp(18px,1.6vw,24px);display:block}
+.prod span{font-size:12px;letter-spacing:.06em;color:var(--cocoa-2)}
+.prod em{font-style:normal;display:block;font-size:14px;margin-top:4px}
+.cta{position:absolute;z-index:7;left:50%;bottom:clamp(26px,6vh,64px);transform:translateX(-50%);opacity:0;visibility:hidden;display:flex;gap:12px}
+.btn{font:inherit;font-size:15px;letter-spacing:.04em;padding:16px 30px;border-radius:50px;border:0;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.p{background:var(--cocoa);color:var(--cream);box-shadow:0 12px 30px rgba(58,34,24,.25)}
+.btn.s{background:rgba(255,247,240,.55);color:var(--cocoa);border:1px solid rgba(58,34,24,.2);backdrop-filter:blur(10px)}
+
+/* after the film */
+footer{position:relative;z-index:2;background:var(--cream);padding:clamp(70px,10vw,130px) clamp(20px,6vw,90px) 40px}
+footer .big{font-family:var(--serif);font-weight:300;font-size:clamp(46px,9vw,150px);line-height:.9;color:var(--cocoa)}
+footer .row{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:60px;font-size:14px;line-height:1.8;color:var(--cocoa-2)}
+footer .row b{display:block;color:var(--cocoa);font-weight:500;margin-bottom:6px;letter-spacing:.06em}
+footer .fine{margin-top:60px;padding-top:22px;border-top:1px solid rgba(58,34,24,.12);font-size:12px;color:var(--cocoa-2);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media (max-width:767px){
+  nav{display:none}
+  .rail{display:none}
+  .ch .ey{font-size:11px;margin-bottom:10px}
+  #c1{inset-inline:22px;bottom:auto;top:clamp(86px,13svh,120px);text-align:right}
+  #c1 h1{font-size:clamp(30px,8.6vw,40px)}
+  #c1 p{margin-inline-start:0;max-width:30ch;font-size:14px;margin-top:10px}
+  #c1 .cue{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);justify-content:center}
+  #c2,#c3,#c4{inset-inline:22px;top:auto;bottom:max(28px,env(safe-area-inset-bottom));transform:none}
+  #c2 h2,#c3 h2,#c4 h2{font-size:clamp(34px,10vw,46px)}
+  .ch p{font-size:14px;margin-top:10px}
+  #c2,#c3{top:clamp(84px,12svh,110px);bottom:auto}
+  #c2{text-align:right}#c2 p{margin-inline-start:0}
+  .notes{flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .note{width:auto;padding:9px 12px;gap:10px;border-radius:14px}
+  .note i{width:22px;height:22px}.note b{font-size:15px}.note span{display:none}
+  .hs .lb{font-size:11px}.hs .lb b{font-size:15px}
+  .hs.l .lb{right:48px}
+  .hs.r .ln{left:auto;right:8px}.hs.r .lb{left:auto;right:48px;text-align:right}
+  #h-cap{display:none!important}
+  #c2 p{display:none}
+  #c4{top:auto;bottom:max(20px,env(safe-area-inset-bottom));text-align:right;background:linear-gradient(transparent,rgba(246,210,184,.85) 30%);margin-inline:-22px;padding:40px 22px 0}#c4 .eng{justify-content:flex-start}#c4 .eng small{display:none}#c4 h2{font-size:32px}
+  .eng{margin-top:14px}
+  #c5{top:clamp(80px,11svh,110px)}
+  .prod b{font-size:15px}.prod span{display:none}
+  .cta{flex-direction:column;width:calc(100% - 44px);bottom:max(22px,env(safe-area-inset-bottom))}
+  .btn{text-align:center;padding:15px 20px}
+  footer .row{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.grain{animation:none}#c1 .cue i{animation:none}}
+.skip{position:fixed;right:12px;top:-80px;background:#fff;color:#000;padding:12px 18px;z-index:60}.skip:focus{top:12px}
+:focus-visible{outline:3px solid #7a4a10;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+.logo small,.demo{color:var(--cocoa)}.ch .ey{color:#7a4a10;letter-spacing:0;font-size:14px}.ch p,.note span,.prod span,footer .row,footer .fine{color:#59392b}
+/* no motion: the bottle as one picture, and all the text under it */
+.still #loader,.still .cue,.still .hs,.still .rail,.still .prog,.still .prod,.still #plateName,.still .grain,.still .eng{display:none!important}
+.still #film{height:auto}.still #stage{position:relative;height:auto;overflow:visible;padding-top:100svh}.still #stage canvas{height:100svh}.still .vig{display:none}
+.still .ch{position:static!important;opacity:1;visibility:visible;transform:none!important;text-align:right!important;padding:34px clamp(22px,6vw,90px);margin:0!important;background:var(--cream)!important}.still .ch p{margin-inline:0!important}.still .cta{position:static;transform:none;opacity:1;visibility:visible;padding:30px clamp(22px,6vw,90px);background:var(--cream);width:auto}
+@media(max-width:767px){.smp-b{bottom:auto!important;top:calc(74px + env(safe-area-inset-top))}}
+</style>
+</head>
+<body>
+<a class="skip" href="#end">דילוג לסוף הסרט</a>
+<div id="loader"><div class="lw"><div class="lg">נהרה</div><div class="bar"><i></i></div><div class="pc">0%</div></div></div>
+
+<header>
+  <a class="logo" href="#">נהרה<small>בית בשמים</small></a>
+  <nav><a href="#" data-go="0.2">הבקבוק</a><a href="#" data-go="0.47">התמצית</a><a href="#" data-go="0.76">חריטה</a><a href="#" data-go="0.97">הקולקציה</a></nav>
+  <span class="demo">אתר לדוגמה, מותג בדיוני</span>
+</header>
+
+<main id="film">
+  <div id="stage">
+    <canvas id="cv" role="img" aria-label="בקבוק הבושם נהרה"></canvas>
+    <div class="vig"></div><div class="grain"></div>
+
+    <div class="rail" aria-hidden="true">
+      <div data-i="0"><b></b>01 · אור</div>
+      <div data-i="1"><b></b>02 · קריסטל</div>
+      <div data-i="2"><b></b>03 · תמצית</div>
+      <div data-i="3"><b></b>04 · חריטה</div>
+      <div data-i="4"><b></b>05 · הבית</div>
+    </div>
+    <div class="prog"><i></i></div>
+
+    <section class="ch" id="c1">
+      <div class="ey">בושם · Extrait de Parfum</div>
+      <h1 class="sp">האור שנשאר<br>על העור.</h1>
+      <p>בקבוק אחד, סיפור אחד, בלי לחתוך. גללו לאט.</p>
+      <div class="cue">גללו<i></i></div>
+    </section>
+
+    <section class="ch" id="c2">
+      <div class="ey">02 · הבקבוק</div>
+      <h2 class="sp">נפתח<br>כמו תכשיט.</h2>
+      <p>מכסה זהב כבד בשתים־עשרה פאות, קריסטל מלוטש ביד, ונוזל בצבע של שעת זהב.</p>
+    </section>
+
+    <div class="hs l" id="h-cap"><span class="dot"></span><span class="ln"></span><span class="lb"><b>מכסה פליז</b>ציפוי זהב 18K</span></div>
+    <div class="hs r" id="h-glass"><span class="dot"></span><span class="ln"></span><span class="lb"><b>קריסטל 7 מ״מ</b>מלוטש ביד</span></div>
+    <div class="hs l" id="h-liquid"><span class="dot"></span><span class="ln"></span><span class="lb"><b>ריכוז <bdi>22%</bdi></b>נשאר 12 שעות</span></div>
+
+    <section class="ch" id="c3">
+      <div class="ey">03 · התמצית</div>
+      <h2 class="sp">מה שעולה<br>מהבקבוק.</h2>
+      <div class="notes">
+        <div class="note"><i style="background:radial-gradient(circle at 35% 35%,#ffd08a,#f39a2c)"></i><div><b>תפוז דם</b><span>תו פתיחה, בהיר ועסיסי</span></div></div>
+        <div class="note"><i style="background:radial-gradient(circle at 35% 35%,#ffe1e8,#f2a0b4)"></i><div><b>ורד דמשקאי</b><span>לב הבושם, רך ואבקתי</span></div></div>
+        <div class="note"><i style="background:radial-gradient(circle at 35% 35%,#ffe7c4,#d99a4e)"></i><div><b>ענבר חם</b><span>הבסיס שנשאר עד הערב</span></div></div>
+      </div>
+    </section>
+
+    <div id="plateName"></div>
+    <section class="ch" id="c4">
+      <div class="ey">04 · חריטה</div>
+      <h2 class="sp">השם שלך,<br>חרוט בזהב.</h2>
+      <div class="eng"><div><input id="nm" maxlength="12" value="נהרה" aria-label="שם לחריטה"><small>הקלידו שם ותראו אותו על הלוחית. חריטה ידנית חינם בכל הזמנה.</small></div></div>
+    </section>
+
+    <section class="ch" id="c5">
+      <div class="ey">05 · הבית</div>
+      <h2 class="sp">שלושה ניחוחות. בית אחד.</h2>
+    </section>
+    <div class="prod" id="p-rose"><b>פריחה</b><span>ורד ופטל</span><em>₪420</em></div>
+    <div class="prod" id="p-main"><b>שעת זהב</b><span>תפוז דם וענבר</span><em>₪420</em></div>
+    <div class="prod" id="p-aqua"><b>מרחב</b><span>מלח ים ותאנה</span><em>₪420</em></div>
+    <div class="cta"><a class="btn p" href="#" id="buy" data-demo>להזמנה עם חריטה</a><a class="btn s" href="#" data-go="0.47">לטעום שוב את התמצית</a></div>
+  </div>
+</main>
+
+<footer id="end">
+  <div class="big">נהרה.</div>
+  <div class="row">
+    <div><b>משלוח</b>חינם עד הבית, באריזת מתנה עם סרט משי.</div>
+    <div><b>חריטה</b>ידנית על לוחית הזהב, עד 12 אותיות, ללא עלות.</div>
+    <div><b>דוגמית</b>מקבלים בקבוקון 2 מ״ל לנסות לפני שפותחים.</div>
+  </div>
+  <div class="fine"><span>© נהרה · בית בשמים</span><span>מותג בדיוני. אין כאן מכירה אמיתית. <a href="../" style="color:inherit">האתרים האחרים של לירוי</a></span></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(() => {
+gsap.registerPlugin(ScrollTrigger, SplitText);
+const MOBILE = matchMedia('(max-width: 767px)').matches;
+const REDUCED = document.documentElement.classList.contains('still');
+const DIR = MOBILE ? 'frames-m/' : 'frames/';
+const N = MOBILE ? 80 : 160;
+const src = i => DIR + 'f_' + String(i + 1).padStart(4, '0') + '.webp';
+
+/* ---------- frames: load in priority order, report real progress ---------- */
+const imgs = new Array(N); let loaded = 0, ANCH = null;
+const bar = document.querySelector('#loader .bar i'), pc = document.querySelector('#loader .pc');
+const order = []; for (let s = 8; s >= 1; s = s / 2 | 0) { for (let i = 0; i < N; i += s) if (!order.includes(i)) order.push(i); if (s === 1) break; }
+const FIRST = Math.min(N, MOBILE ? 24 : 40);   // the loader waits only for an evenly spread first pass
+function loadAll(onReady) {
+  let ready = false, q = order.slice(), active = 0;
+  const pump = () => {
+    while (active < 6 && q.length) {
+      const i = q.shift(), im = new Image(); active++;
+      im.decoding = 'async';
+      im.onload = im.onerror = () => {
+        active--; loaded++; imgs[i] = im.naturalWidth ? im : null;
+        const p = Math.min(1, loaded / FIRST);
+        if (!ready) { bar.style.transform = `scaleX(${p})`; pc.textContent = Math.round(p * 100) + '%'; }
+        if (!ready && loaded >= FIRST) { ready = true; onReady(); }
+        draw(); pump();
+      };
+      im.src = src(i);
+    }
+  };
+  pump();
+}
+fetch(DIR + 'anchors.json').then(r => r.json()).then(j => { ANCH = j; place(); }).catch(() => {});
+
+/* ---------- canvas: cover-fit, blend between neighbouring frames for silky scrub ---------- */
+const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, cur = 0, shown = -1, rest = 0;
+function size() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  shown = -1; draw();
+}
+function nearest(i) { // closest loaded frame
+  if (imgs[i]) return imgs[i];
+  for (let d = 1; d < N; d++) { if (imgs[i - d]) return imgs[i - d]; if (imgs[i + d]) return imgs[i + d]; }
+  return null;
+}
+let cover = null;
+function blit(im, alpha) {
+  const iw = im.naturalWidth, ih = im.naturalHeight, s = Math.max(cv.width / iw, cv.height / ih);
+  const dw = iw * s, dh = ih * s, dx = (cv.width - dw) / 2, dy = (cv.height - dh) / 2;
+  cover = { s: s / DPR, dx: dx / DPR, dy: dy / DPR, dw: dw / DPR, dh: dh / DPR };
+  cx.globalAlpha = alpha; cx.drawImage(im, dx, dy, dw, dh); cx.globalAlpha = 1;
+}
+function draw() {
+  if (!W) return;
+  const i0 = Math.floor(cur), t = cur - i0, key = Math.round(cur * 100);
+  if (key === shown) return; shown = key;
+  const a = nearest(i0), b = imgs[Math.min(N - 1, i0 + 1)];
+  if (!a) return;
+  blit(a, 1); if (b && t > 0.02) blit(b, t);
+  // two blended frames look doubled once the scroll stops, so settle on one clean frame
+  clearTimeout(rest); if (t > 0.02) rest = setTimeout(() => { const m = nearest(Math.round(cur)); if (m) blit(m, 1); }, 140);
+}
+
+/* ---------- anchors (projected from the Blender camera) -> screen ---------- */
+function anchor(name) {
+  if (!ANCH || !cover) return null;
+  const i0 = Math.max(1, Math.min(N, Math.round(cur) + 1)), A = ANCH[i0] && ANCH[i0][name];
+  if (!A) return null;
+  return [cover.dx + A[0] * cover.dw, cover.dy + A[1] * cover.dh];
+}
+const HS = [['h-cap', 'cap', -1], ['h-glass', 'glass', 1], ['h-liquid', 'liquid', -1]].map(([id, k, s]) => ({ el: document.getElementById(id), k, s }));
+const plateName = document.getElementById('plateName');
+const PR = { rose: document.getElementById('p-rose'), main: document.getElementById('p-main'), aqua: document.getElementById('p-aqua') };
+function place() {
+  HS.forEach(h => { const p = anchor(h.k); if (!p) return; h.el.style.transform = `translate(${p[0]}px,${p[1]}px)`;
+    h.el.classList.toggle('off', p[1] < 120 || p[1] > H - 30 || p[0] < 20 || p[0] > W - 20); });
+  const L = anchor('plateL'), R = anchor('plateR'), C = anchor('plate');
+  if (L && R && C) {
+    const w = Math.hypot(R[0] - L[0], R[1] - L[1]);
+    plateName.style.fontSize = (w * 0.2) + 'px'; plateName.style.width = (w * 1.04) + 'px'; plateName.style.height = (w * 0.36) + 'px';
+    plateName.style.transform = `translate(${C[0]}px,${C[1]}px) translate(-50%,-50%) rotate(${Math.atan2(R[1] - L[1], R[0] - L[0])}rad)`;
+  }
+  for (const k in PR) { const p = anchor(k); if (p) PR[k].style.left = p[0] + 'px', PR[k].style.top = (p[1] + 8) + 'px'; }
+}
+
+/* ---------- engraving ---------- */
+const nm = document.getElementById('nm');
+const setName = () => { plateName.textContent = nm.value.trim() || 'נהרה'; };
+nm.addEventListener('input', setName); setName();
+
+/* ---------- smooth scroll + one master timeline over the whole film ---------- */
+let lenis = null;
+function start() {
+  if (REDUCED) { size(); return; }
+  document.getElementById('loader').classList.add('done');
+  if (!REDUCED) {
+    lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+  }
+  document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const f = document.getElementById('film'), y = f.offsetTop + (f.offsetHeight - innerHeight) * parseFloat(a.dataset.go);
+    lenis ? lenis.scrollTo(y, { duration: 2.4 }) : scrollTo({ top: y, behavior: 'smooth' });
+  }));
+  
+
+  // split headings into masked lines/words
+  document.querySelectorAll('.sp').forEach(h => {
+    const s = new SplitText(h, { type: 'lines,words', linesClass: 'split-mask' });
+    h._words = s.words;
+  });
+
+  // master timeline: duration 1 == the whole film. Frames and copy share ONE clock -> no jumps.
+  const tl = gsap.timeline({ defaults: { ease: 'none' } });
+  const state = { f: 0 };
+  tl.to(state, { f: N - 1, duration: 1, onUpdate: () => { cur = state.f; draw(); place(); } }, 0);
+  const chap = (sel, a, b, extra) => {           // in at a, hold, out at b (fractions of the film)
+    const el = document.querySelector(sel), w = el.querySelector('.sp')?._words || [];
+    if (a > 0) { tl.set(el, { autoAlpha: 1 }, a);
+    tl.fromTo(w, { yPercent: 110 }, { yPercent: 0, stagger: 0.004, duration: 0.03, ease: 'power3.out' }, a);
+    tl.fromTo(el.querySelectorAll('.ey,p,.notes,.eng,.cue'), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.03, stagger: 0.006, ease: 'power3.out' }, a + 0.01); }
+    if (b < 1) {
+      tl.to(w, { yPercent: -110, stagger: 0.003, duration: 0.025, ease: 'power2.in' }, b - 0.03);
+      tl.to(el.querySelectorAll('.ey,p,.notes,.eng,.cue'), { autoAlpha: 0, y: -20, duration: 0.025 }, b - 0.03);
+      tl.set(el, { autoAlpha: 0 }, b);
+    }
+    extra && extra(a, b);
+  };
+  // frame map (Blender shot of 240 frames): hero 1-48, reveal 48-110, essence 110-172, ritual 172-206, house 206-240
+  const T = f => (f - 1) / 239;
+  gsap.set('#c1', { autoAlpha: 1 });
+  chap('#c1', 0, T(40));
+  gsap.from(document.querySelector('#c1 .sp')._words, { yPercent: 110, stagger: 0.06, duration: 1.2, ease: 'power3.out', delay: 0.3 });
+  gsap.from('#c1 .ey, #c1 p, #c1 .cue', { autoAlpha: 0, y: 20, stagger: 0.12, duration: 1, delay: 0.7, ease: 'power3.out' });
+  chap('#c2', T(54), T(108));
+  chap('#c3', T(118), T(168));
+  chap('#c4', T(199), T(216));
+  chap('#c5', T(222), 1);
+  // hotspots draw in while the cap floats and the bottle turns
+  [['#h-cap', T(70)], ['#h-glass', T(76)], ['#h-liquid', T(82)]].forEach(([s, at]) => {
+    tl.fromTo(s, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, at);
+    tl.fromTo(s + ' .ln', { width: 0 }, { width: MOBILE ? 36 : 80, duration: 0.03, ease: 'power3.out' }, at);
+    tl.fromTo(s + ' .lb', { autoAlpha: 0, x: 0 }, { autoAlpha: 1, duration: 0.02 }, at + 0.015);
+    tl.to(s, { autoAlpha: 0, duration: 0.015 }, T(104));
+  });
+  // engraving appears on the plate as the camera settles in front of it
+  tl.fromTo(plateName, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, T(196));
+  tl.to(plateName, { autoAlpha: 0, duration: 0.02 }, T(214));
+  // collection labels + CTA
+  tl.fromTo(['#p-rose', '#p-main', '#p-aqua'], { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, stagger: 0.01, duration: 0.03, ease: 'power3.out' }, T(232));
+  tl.fromTo('.cta', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.03, ease: 'power3.out' }, T(234));
+  tl.to('.prog i', { scaleX: 1, duration: 1 }, 0);
+
+  const railBox = document.querySelector('.rail'); railBox.style.transition = 'opacity .6s';
+  const rail = [...document.querySelectorAll('.rail div')], cuts = [0, T(48), T(110), T(176), T(212)];
+  ScrollTrigger.create({
+    trigger: '#film', start: 'top top', end: 'bottom bottom',
+    animation: tl, scrub: REDUCED ? true : 0.6,
+    onUpdate: s => { let k = 0; cuts.forEach((c, i) => { if (s.progress >= c) k = i; }); rail.forEach((r, i) => r.classList.toggle('on', i === k)); railBox.style.opacity = s.progress > T(214) ? 0 : 1; }
+  });
+  rail[0].classList.add('on');
+  size(); place();
+  ScrollTrigger.refresh();
+}
+addEventListener('resize', () => { size(); place(); ScrollTrigger.refresh(); });
+size();
+document.fonts.ready.then(() => loadAll(start));
+})();
+</script>
+<script src="../shared/sample.js"></script>
+</body>
+</html>
