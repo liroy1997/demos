@@ -32,15 +32,18 @@ const ease=v=>v*v*(3-2*v),keys=[[0,0],[.55,1],[.78,.78],[1,.06]];
 const cam=p=>{for(let i=1;i<keys.length;i++)if(p<=keys[i][0]){const[a,u]=keys[i-1],[b,v]=keys[i];return u+(v-u)*ease((p-a)/(b-a))}return keys.at(-1)[1]};
 /* steam from the hot towel: soft puffs that rise with the scroll */
 const puff=canvas(256,256);{const g=puff.getContext('2d'),q=g.createRadialGradient(128,128,0,128,128,128);q.addColorStop(0,'rgba(255,255,255,.5)');q.addColorStop(.45,'rgba(255,255,255,.17)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,256,256)}
+/* the folded towel: a round, soft-edged patch at the head of the wipe */
+const soft=canvas(128,128);{const g=soft.getContext('2d'),q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'#000');q.addColorStop(.5,'#000');q.addColorStop(.75,'rgba(0,0,0,.45)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,128,128)}
 function steam(p){const k=cl((p-.5)/.1)*cl((.86-p)/.12);if(k<=0)return;for(let i=0;i<22;i++){const t=(rnd[i]+(p-.5)*(1.5+rnd[i+9]))%1,z=R[3]*(.16+.34*t+.12*rnd[i+3]),X=R[0]+R[2]*(S.cx+(rnd[i+14]-.5)*S.rx*3.4+.03*Math.sin(t*5+i)),Y=R[1]+R[3]*(S.cy+S.ry*1.1-t*S.ry*2.9);x.globalAlpha=k*(tall.matches?.34:.46)*Math.sin(t*Math.PI);x.drawImage(puff,X-z/2,Y-z/2,z,z)}x.globalAlpha=1}
 let R;const put=i=>x.drawImage(i,R[0],R[1],R[2],R[3]);
 function draw(p){
- const on=cl((p-.17)/.29),off=cl((p-.52)/.27),full=cl((p-.46)/.04),glow=cl((p-.79)/.05),k=p.toFixed(5)+cv.width+'x'+cv.height;if(k===last||!im.a)return;last=k;
+ const on=cl((p-.215)/.255),off=cl((p-.52)/.27),full=cl((p-.46)/.04),glow=cl((p-.79)/.05),k=p.toFixed(5)+cv.width+'x'+cv.height;if(k===last||!im.a)return;last=k;
  const s=Math.max(cv.width/S.w,cv.height/S.h),z=1+S.z*cam(p),w=S.w*s,h=S.h*s,X=(cv.width-w)*S.fx,Y=(cv.height-h)*S.fy,ox=X+w*S.zx,oy=Y+h*S.zy;R=[ox-(ox-X)*z,oy-(oy-Y)*z,w*z,h*z];
  put(im.a);const bw=S.ry*S.h*.5/7*3.1,ow=S.ry*S.h*.5/4*3;
- const wipe=()=>stroke(S.off,off,ow,18,9);
+ /* the towel leaves a thin streaky film at its edge, not a cut line */
+ const pad=()=>{const q=S.off[Math.min(S.off.length-1,Math.floor(off*S.off.length))],r=ow*.95;if(off<1)bx.drawImage(soft,q[0]-r,q[1]-r,r*2,r*2)},wipe=()=>{bx.globalAlpha=.2;stroke(S.off,off,ow*1.5,12,2.6);bx.globalAlpha=.3;stroke(S.off,off,ow*1.25,14,1.8);bx.globalAlpha=1;stroke(S.off,off,ow,18,1);pad()};
  if(off>0&&im.c){matte(wipe);through(im.c,1)}
- if(on>0&&off<1&&im.b){matte(()=>{stroke(S.on,on,bw,26,16);if(full){bx.globalAlpha=full;bx.fillRect(0,0,buf.width,buf.height);bx.globalAlpha=1}bx.globalCompositeOperation='destination-out';wipe()});through(im.b,1,1)}
+ if(on>0&&off<1&&im.b){matte(()=>{bx.globalAlpha=.3;stroke(S.on,on,bw*1.3,16,16);bx.globalAlpha=1;stroke(S.on,on,bw,26,16);if(full){bx.globalAlpha=full;bx.fillRect(0,0,buf.width,buf.height);bx.globalAlpha=1}bx.globalCompositeOperation='destination-out';wipe()});through(im.b,1,1)}
  if(glow>0&&im.c){x.globalAlpha=glow;put(im.c);x.globalAlpha=1}
  steam(p)}
 let cur=0,req=0;
@@ -48,7 +51,7 @@ function paint(){req=0;const still=root.classList.contains('still'),r=film.getBo
  if(r.bottom<-200)return;
  if(Math.abs(p-cur)>.25)cur=p;cur+=(p-cur)*.28;if(Math.abs(p-cur)<.0004)cur=p;else tick();
  draw(cur);const o=cl(1-(p-.03)/.06);open.style.opacity=o;open.style.visibility=o?'visible':'hidden';
- [[.12,.24],[.27,.49],[.56,.77],[.83,2]].forEach(([a,b],i)=>caps[i].classList.toggle('on',p>a&&p<b))}
+ [[.1,.205],[.225,.49],[.56,.77],[.83,2]].forEach(([a,b],i)=>caps[i].classList.toggle('on',p>a&&p<b))}
 function tick(){if(!req)req=requestAnimationFrame(paint)}
 function size(){const d=Math.min(devicePixelRatio||1,2),s=Math.min(1,(tall.matches?1000:1920)/(cv.clientWidth*d));cv.width=Math.round(cv.clientWidth*d*s);cv.height=Math.round(cv.clientHeight*d*s);last='';tick()}
 addEventListener('scroll',tick,{passive:true});addEventListener('resize',size);addEventListener('viewchange',size);tall.addEventListener('change',()=>{setup();size()});
