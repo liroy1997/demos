@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>היומן של הסטודיו, לקראת (דוגמה)</title>
+<meta name="theme-color" content="#0f4a35">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='9'%20fill='%230f4a35'/%3E%3Ccircle%20cx='11'%20cy='16'%20r='5'%20fill='%23ffd84d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="base.css">
+<style>
+header{background:var(--green);color:#fff;padding:18px var(--pad);display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}header a{min-height:44px;display:inline-flex;align-items:center}header a:last-child{margin-inline-start:auto}header :focus-visible{outline-color:#fff}
+.logo{font-weight:500;font-size:28px;letter-spacing:-.04em;text-decoration:none}
+main{padding:40px var(--pad) 100px}h1{font-size:calc(clamp(36px,4vw,64px)*var(--fs))}.lead{max-width:40em;margin:14px 0 30px;color:var(--mute)}
+.top{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:16px}.top h2{font-size:calc(26px*var(--fs));font-weight:500;letter-spacing:0;margin-inline-end:auto}
+.top .btn{min-height:46px;padding:6px 20px}.btn.o{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.week{display:grid;grid-template-columns:52px repeat(6,1fr);gap:0 8px}
+.hd{padding:8px 4px 10px;font-weight:500}.hd small{display:block;font-weight:400;color:var(--mute)}
+.col{position:relative;height:calc(10*var(--h));--h:76px;background:repeating-linear-gradient(#fff 0 calc(var(--h) - 1px),var(--line) calc(var(--h) - 1px) var(--h));border-top:1px solid var(--line)}
+.ax{background:none;border:0}.ax span{position:absolute;right:0;font-size:14px;color:var(--mute);transform:translateY(-50%)}
+.ap{position:absolute;inset-inline:0;border:0;border-radius:12px;background:var(--soft);padding:6px 10px;text-align:right;cursor:pointer;overflow:hidden;line-height:1.3;font-size:15px;display:block;width:100%}
+.ap b{font-weight:500;display:block}.ap:hover{background:#dfeae5}.ap.sh{padding-block:2px;white-space:nowrap}.ap.sh b,.ap.bl b{display:inline;margin-inline-end:6px}.ap.bl{padding-block:2px}.ap.me{background:var(--sun)}.ap.bl{background:repeating-linear-gradient(135deg,#e4e9e6 0 8px,#f3f6f4 8px 16px)}
+.sl{position:absolute;inset-inline:0;background:none;border:0;cursor:pointer;width:100%;border-radius:12px;color:transparent;font-size:14px}.sl:hover,.sl:focus-visible{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.off{position:absolute;inset-inline:0;bottom:0;background:#f1f3f2;border-radius:0 0 12px 12px;display:grid;place-items:center;color:var(--mute);font-size:15px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 34px;margin-top:22px;font-size:1.08em}
+footer{padding:26px var(--pad) 90px;border-top:1px solid var(--line);color:var(--mute);font-size:.92em}
+@media(max-width:900px){.week{display:block}.week .ax,.week>.hd:first-child{display:none}.hd{padding-top:26px;border-bottom:1px solid var(--line)}.hd small{display:inline;margin-inline-start:8px}
+ .col{height:auto!important;background:none;border:0;padding-top:8px;display:grid;gap:6px}.col>*{position:static!important;height:auto!important;min-height:48px}.sl{color:var(--mute);text-align:right;padding:6px 10px;box-shadow:inset 0 0 0 1px var(--line);min-height:44px!important}.off{min-height:44px;border-radius:12px}.top h2{width:100%}}
+</style>
+</head>
+<body>
+<a class="skip" href="#wk">דילוג ליומן</a>
+<header><a class="logo" href="index.html">לקראת</a><span>הצד של בעלת הסטודיו</span><a href="index.html#book">חזרה לאתר</a></header>
+<main>
+ <h1>היומן של הסטודיו</h1>
+ <p class="lead">תור שנקבע באתר מופיע כאן בצהוב. לחיצה על שעה ריקה חוסמת אותה, ואז היא נעלמת מהאתר. שאר התורים והשמות מומצאים.</p>
+ <div class="top"><h2 id="wt" aria-live="polite"></h2><button class="btn o" type="button" id="pv">שבוע קודם</button><button class="btn o" type="button" id="td">השבוע</button><button class="btn o" type="button" id="nx">שבוע הבא</button></div>
+ <div class="week" id="wk"></div>
+ <p class="sum" id="sm"></p>
+</main>
+<footer>אתר לדוגמה של עסק בדיוני. הכול נשמר רק בדפדפן הזה. ביומן של עסק אמיתי צריך כניסה עם סיסמה. <button class="lnk" type="button" data-open="da">הגדרות תצוגה</button></footer>
+<dialog id="dv" aria-labelledby="dvh"><h2 id="dvh"></h2><p class="msg" id="dvt"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="dvx"></button><button class="btn o" type="button" data-x>סגירה</button></div></dialog>
+<dialog id="da" aria-labelledby="dah"><h2 id="dah">הגדרות תצוגה</h2><div class="opts"><button type="button" data-o="fs">טקסט גדול</button><button type="button" data-o="hc">ניגודיות גבוהה</button><button type="button" data-o="still">בלי תנועה</button><button type="button" data-o="ul">קו מתחת לקישורים</button></div><button class="btn" type="button" data-x>סגירה</button></dialog>
+<script src="studio.js"></script>
+<script>
+(()=>{
+const today=day0(new Date()),h0=540,H=76,h=/^#\d{4}-\d\d-\d\d$/.test(location.hash)?unkey(location.hash.slice(1)):today.getDay()===6?add(today,1):today;
+let w=add(h,-h.getDay());
+const pos=(a,b)=>`top:${(a-h0)/60*H}px;height:${(b-a)/60*H-3}px`;
+function ask(ti,tx,bt,fn){$('#dvh').textContent=ti;$('#dvt').textContent=tx;$('#dvx').textContent=bt;$('#dvx').onclick=()=>{fn();$('#dv').close();draw()};$('#dv').showModal()}
+function draw(){
+ const st=load(),e=add(w,5),k=$('#wk');let n=0,sum=0;$('#wt').textContent=`${dm(w)} עד ${dm(e)}`;k.replaceChildren(el('div',{class:'hd'}));
+ for(let i=0;i<6;i++){const d=add(w,i);k.append(el('div',{class:'hd',style:`order:${i*2}`},WD[i],el('small',{text:dm(d)+(key(d)===key(today)?', היום':'')})))}
+ const ax=el('div',{class:'col ax','aria-hidden':'true'});for(let m=600;m<1140;m+=60)ax.append(el('span',{style:`top:${(m-h0)/60*H}px`,text:hm(m)}));k.append(ax);
+ for(let i=0;i<6;i++){const d=add(w,i),kd=key(d),hr=hours(d),c=el('div',{class:'col',role:'group','aria-label':full(d),style:`order:${i*2+1}`}),it=[];
+  if(hr){const L=appts(d,st),B=st.k.filter(b=>b.d===kd),past=diff(d,today)<0;
+   for(const b of L){const t=TR(b.t);n++;sum+=t.p;it.push([b.s,el('button',{type:'button',class:'ap'+(b.demo?'':' me')+(block(t)<60?' sh':''),style:pos(b.s,b.s+block(t)),on:()=>ask(`${b.name}, ${hm(b.s)}`,`${t.n}, ${t.min} דקות${t.p?`, ${t.p} ₪`:''}\n${full(d)}${b.phone?'\nטלפון: '+b.phone:''}${b.ev?'\nהאירוע: '+dm(unkey(b.ev)):''}${b.talk?'\nביקשו שתתקשרי לפני התור':''}`,'ביטול התור',()=>{const s=load();b.demo?s.x.push(b.id):s.b=s.b.filter(q=>q.id!==b.id);save(s)})},el('b',{text:`${hm(b.s)} ${b.name}`}),t.n)])}
+   for(const b of B)it.push([b.s,el('button',{type:'button',class:'ap bl',style:pos(b.s,b.e),on:()=>ask(`${hm(b.s)}, חסום`,'השעה לא מופיעה באתר.','פתיחת השעה',()=>{const s=load();s.k=s.k.filter(q=>!(q.d===kd&&q.s===b.s));save(s)})},el('b',{text:hm(b.s)+' חסום'}))]);
+   if(!past)for(let m=hr[0];m<hr[1];m+=30)if(!L.some(b=>m<b.s+block(TR(b.t))&&m+30>b.s)&&!B.some(b=>m<b.e&&m+30>b.s))it.push([m,el('button',{type:'button',class:'sl',style:pos(m,m+30),'aria-label':`${hm(m)} לחסום, ${full(d)}`,text:hm(m)+' לחסום',on:()=>{const s=load();s.k.push({d:kd,s:m,e:m+30});save(s);draw()}})])}
+  it.sort((a,b)=>a[0]-b[0]).forEach(x=>c.append(x[1]));
+  if(!hr||hr[1]<1140)c.append(el('div',{class:'off',style:hr?`top:${(hr[1]-h0)/60*H}px`:'top:0',text:holiday(d)||'סגור'}));
+  k.append(c)}
+ $('#sm').replaceChildren(el('span',{text:`${n} תורים השבוע`}),el('span',{text:`${sum.toLocaleString('he-IL')} ₪ לפני ביטולים`}));$('#pv').disabled=false}
+const toDay=()=>{if(!wide.matches){const i=diff(h,w);if(i>0&&i<6)$$('#wk .hd')[i+1].scrollIntoView()}};
+/* on a wide screen the days sit side by side, so the order set for phones is not needed */
+const wide=matchMedia('(min-width:901px)');const css=el('style');document.head.append(css);const lay=()=>css.textContent=wide.matches?'.week>*{order:0!important}':'.week{display:flex!important;flex-direction:column}';lay();wide.addEventListener('change',lay);
+$('#pv').onclick=()=>{w=add(w,-7);draw()};$('#nx').onclick=()=>{w=add(w,7);draw()};$('#td').onclick=()=>{w=add(today,-today.getDay());draw()};draw();if(location.hash)toDay();
+})();
+</script>
+</body>
+</html>
