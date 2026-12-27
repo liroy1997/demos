@@ -12,41 +12,58 @@ $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target
 let msg='';
 $$('[data-wa]').forEach(b=>b.addEventListener('click',()=>{if(pos)render();else msg=plain();$('#wat').textContent=msg;$('#wa').showModal()}));
 
-/* film: rain in the living room, the umbrella closes, then the camera goes up to the roof */
-const film=$('#film'),stage=$('.stage'),world=$('.world'),room=$('.room'),slab=$('.slab'),roof=$('.roof'),cv=$('.drops'),cx=cv.getContext('2d'),L=$$('.more img');
+/* film: rain in the living room, the umbrella closes, then the camera goes through the light of the window and comes out on the roof */
+const film=$('#film'),stage=$('.stage'),pics=$('.pics'),text=$('.room .t'),sky=$('.roof picture'),room=$('.room'),roof=$('.roof'),cv=$('.drops'),cx=cv.getContext('2d'),L=$$('.more img');
 const ha=$('h1 .a'),hb=$('h1 .b'),stop=$('#stop'),book=$('#book'),wideQ=matchMedia('(min-aspect-ratio:1/1)');
 /* the next steps of the umbrella wait for the first picture */
 const first=$('.room img'),rest=()=>$$('[data-src],[data-srcset]').forEach(e=>{if(e.dataset.srcset)e.srcset=e.dataset.srcset;else e.src=e.dataset.src});if(first.complete)rest();else{first.addEventListener('load',rest,{once:true});first.addEventListener('error',rest,{once:true})}
-let vw=1,vh=1,d=1,A=1,climb=0,hold=0,p=0,drops=[],seen=true,isDry=null,auto=0,lw=innerWidth,spot=null,stillDry=false,T=[1,0,0],X0=0,X1=756;
+let cur=0,goal=0,vw=1,vh=1,d=1,A=1,climb=0,hold=0,p=0,drops=[],seen=true,isDry=null,auto=0,lw=innerWidth,spot=null,stillDry=false,T=[1,0,0],X0=0,X1=756;
 /* drops live on the coordinates of the upright picture (756 x 1344); the wide one is the same room, enlarged by 1/1.084 */
 function layout(){
- vw=room.clientWidth;vh=room.clientHeight;d=Math.min(devicePixelRatio||1,3,Math.sqrt(8e6/(vw*vh)));cv.width=Math.round(vw*d);cv.height=Math.round(vh*d);
+ vw=room.clientWidth;vh=room.clientHeight;d=Math.min(devicePixelRatio||1,2,Math.sqrt(3e6/(vw*vh)));cv.width=Math.round(vw*d);cv.height=Math.round(vh*d);
  if(wideQ.matches){const W=1660,Hh=756,k=Math.max(vw/W,vh/Hh);T=[k/1.084,(vw-W*k)+348*k/1.084,(vh-Hh*k)*.6-436*k/1.084];X0=-348;X1=1240}
  else{const k=Math.max(vw/756,vh/1344);T=[k,(vw-756*k)/2,vh-1344*k];X0=0;X1=756}
  const n=Math.round(Math.min(330,170*(X1-X0)/756));drops=Array.from({length:n},()=>mk(true));
- if(still()){film.style.height='';world.style.transform='';p=stillDry?1:0;show();paint();return}
- A=vh*1.2;climb=slab.offsetHeight+roof.offsetHeight;hold=vh*.35;film.style.height=Math.round(vh+A+climb+hold)+'px';scrollFrame()}
+ if(still()){film.style.height='';clearTimeout(lt);[pics,sky,text,room,roof,base,cv,...L].forEach(e=>e.removeAttribute('style'));p=stillDry?1:0;lk=-1;show();paint();return}
+ A=vh;climb=vh*.95;hold=vh*.05;film.style.height=Math.round(vh+A+climb+hold)+'px';
+ pics.style.transformOrigin=`${T[0]*396+T[1]}px ${T[0]*560+T[2]}px`;/* the middle of the window */
+ scrollFrame();cur=goal;draw()}
 /* a drop falls on the umbrella where there is one, otherwise on the floor */
 const land=X=>X>238&&X<555?722+Math.pow(Math.abs(X-396)/160,2.2)*76:1075+Math.random()*250;
 const mk=a=>{const X=X0+Math.random()*(X1-X0);return{X,Y:a?Math.random()*1300-100:-Math.random()*200,s:15+Math.random()*13,l:26+Math.random()*46,e:land(X),o:.25+Math.random()*.5,t:0}};
 function paint(){const q=1-cl(p*3.6,0,1);cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);if(q<=0)return;
  cx.setTransform(d*T[0],0,0,d*T[0],T[1]*d,T[2]*d);cx.lineCap='round';
  drops.forEach((o,i)=>{if(i/drops.length>q)return;if(!o.t){if(o.Y>o.e){o.t=1;return}
-  const g=cx.createLinearGradient(0,o.Y-o.l,0,o.Y);g.addColorStop(0,'rgba(120,140,165,0)');g.addColorStop(1,`rgba(96,118,146,${o.o})`);cx.strokeStyle=g;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(o.X,o.Y-o.l);cx.lineTo(o.X,o.Y);cx.stroke()}
+  cx.globalAlpha=o.o;cx.drawImage(drip,o.X-.75,o.Y-o.l,1.5,o.l);cx.globalAlpha=1}
   else{const r=o.t/9;cx.strokeStyle=`rgba(255,255,255,${.95*(1-r)})`;cx.lineWidth=1.6;cx.beginPath();cx.ellipse(o.X,o.e,3+r*13,1.2+r*4,0,Math.PI,6.283);cx.stroke()}})}
+/* one drop, drawn once */
+const drip=document.createElement('canvas');drip.width=4;drip.height=64;{const x=drip.getContext('2d'),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'rgba(120,140,165,0)');g.addColorStop(1,'rgb(96,118,146)');x.fillStyle=g;x.fillRect(0,0,4,64)}
 let last=0;
-function rain(t){const f=Math.min(3,(t-last)/16.7);last=t;if(seen&&!still()&&p<.29){drops.forEach((o,i)=>{if(!o.t)o.Y+=o.s*f;else if((o.t+=f)>9)drops[i]=mk()});paint()}requestAnimationFrame(rain)}
+function rain(t){const dt=Math.min(100,t-last),f=Math.min(3,dt/16.7);last=t;follow(dt);if(seen&&!still()&&p<.29){drops.forEach((o,i)=>{if(!o.t)o.Y+=o.s*f;else if((o.t+=f)>9)drops[i]=mk()});paint()}requestAnimationFrame(rain)}
 /* each step changes by itself in a quarter of a second, so a finger that stops never leaves half a picture */
-const ST=[.36,.52,.70];
-let past=false,timer=0;
+const ST=[.3,.46,.62];
+let past=false,timer=0,lt=0,ln=-1,lk=-1;
 /* when the finger rests in the middle, the umbrella finishes closing by itself */
-const settle=()=>{clearTimeout(timer);if(!still()&&!auto&&!past&&p>=ST[0]&&p<ST[2])timer=setTimeout(()=>{L[1].style.opacity=1;timer=setTimeout(()=>{past=true;show()},420)},380)};
-function show(){if(p<ST[0]||p>=ST[2])past=false;L.forEach((im,i)=>im.style.opacity=still()?(i===2&&p?1:0):past||p>=ST[i]?1:0);
+const settle=()=>{clearTimeout(timer);if(!still()&&!auto&&!past&&p>=ST[0]&&p<ST[2])timer=setTimeout(()=>{vis(L[1],true);vis(L[2],true);L[1].style.opacity=1;timer=setTimeout(()=>{past=true;show()},420)},380)};
+function show(){if(p<ST[0]||p>=ST[2])past=false;L.forEach((im,i)=>im.style.opacity=still()?(i===2&&p?1:0):past||p>=ST[i]?1:.001);
+ if(!still()){const k=(past?3:ST.filter(x=>p>=x).length)+(p<.29?0:10);if(k!==lk){lk=k;layers()}}
  const y=still()?p>0:past||p>=ST[2]&&!auto;if(y===isDry)return;isDry=y;room.classList.toggle('dry',y);ha.setAttribute('aria-hidden',y);hb.setAttribute('aria-hidden',!y)}
-function scrollFrame(){if(still())return;const s=-film.getBoundingClientRect().top,q=cl(s/A,0,1);if(q!==p){p=q;if(p>=.29)paint()}show();settle();if(innerWidth===lw)spot=s<=0||s>A+climb+hold?null:s<A?[0,s/A]:[1,(s-A)/(climb+hold)];
- world.style.transform=`translate3d(0,${cl(s-A,0,climb)}px,0)`}
+/* the picture follows the scroll softly, so the steps of a mouse wheel do not show */
+function scrollFrame(){if(still())return;const s=-film.getBoundingClientRect().top;goal=cl(s,0,A+climb+hold);if(innerWidth===lw)spot=s<=0||s>A+climb+hold?null:s<A?[0,s/A]:[1,(s-A)/(climb+hold)];settle()}
+function follow(dt){if(still()||cur===goal)return;cur+=(goal-cur)*(1-Math.exp(-dt/75));if(Math.abs(goal-cur)<.3)cur=goal;draw();if(cur===goal)settle()}
+const ease=v=>{v=cl(v,0,1);return v*v*(3-2*v)};
+/* only the pictures in use stay in the frame: the current one, the next one, and nothing under a picture that covers them */
+const vis=(e,v)=>{const x=v?'':'hidden';if(e.style.visibility!==x)e.style.visibility=x},base=$('.room .pics>picture');
+function layers(){const n=past?3:ST.filter(x=>p>=x).length;clearTimeout(lt);L.forEach((im,i)=>{if(i<=n)vis(im,true)});vis(base,true);vis(cv,p<.29);lt=setTimeout(()=>{L.forEach((im,i)=>vis(im,still()||i===n-1||i===n));vis(base,still()||n<1)},n===ln?0:320);ln=n}
+function draw(){const q=cl(cur/A,0,1),g=cl((cur-A*.92)/(climb+A*.08),0,1),z=cl((cur-A*.92)/(climb+hold+A*.08),0,1);if(q!==p){p=q;if(p>=.29)paint()}show();
+ pics.style.transform=`scale(${(1+.06*cl(cur/A,0,1)+1.1*g*g).toFixed(4)})`;pics.style.opacity=1-ease((g-.2)/.4);text.style.opacity=1-cl(g/.2,0,1);text.style.pointerEvents=g>.12?'none':'';vis(pics,g<.62);
+ const o=ease((g-.38)/.57);roof.style.pointerEvents=o<.5?'none':'';roof.style.opacity=Math.max(o,.001);vis(roof,p>.8);sky.style.transform=`scale(${(1.14-.14*z).toFixed(4)})`}
+/* reaching the first screen with the keyboard after it was covered brings it back */
+room.addEventListener('focusin',()=>{if(!still()&&goal>A*1.05)scrollTo(0,film.offsetTop+A*.9)});
 /* the button plays the same movement the finger does */
-const halt=()=>{if(auto){auto=0;show();settle()}};['wheel','touchstart','keydown'].forEach(e=>addEventListener(e,halt,{passive:true}));
+let cut=-1e4;const halt=()=>{if(auto){auto=0;cut=performance.now();show();settle()}};['wheel','touchstart','keydown'].forEach(e=>addEventListener(e,halt,{passive:true}));
+/* the press that stops the movement must not also open the message */
+book.parentNode.addEventListener('click',e=>{if(performance.now()-cut<700){e.stopPropagation();e.preventDefault()}},true);
 stop.addEventListener('click',()=>{if(still()){stillDry=true;p=1;show();paint();book.focus();return}
  const a=scrollY,b=film.offsetTop+A*.9,t0=performance.now(),me=auto=t0||1;H.style.scrollBehavior='auto';
  const go=t=>{if(auto!==me){H.style.scrollBehavior='';return}const f=cl((t-t0)/2600,0,1),e=f<.5?2*f*f:1-2*(1-f)*(1-f);scrollTo(0,a+(b-a)*e);if(f<1)requestAnimationFrame(go);else{H.style.scrollBehavior='';auto=0;show();book.focus({preventScroll:true})}};requestAnimationFrame(go)});

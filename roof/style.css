@@ -19,6 +19,7 @@ h2{font-size:min(12.4vw,3.6rem);line-height:1.02}
 
 /* film: one building, seen from the living room up to the roof */
 .stage{position:relative;overflow:hidden;background:#e9e7e4}
+.pics,.roof picture{position:absolute;inset:0}
 .room,.roof{position:relative;height:100vh;height:100lvh;overflow:hidden}
 .room img,.roof img,.fin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
 .more,.drops{display:none}.js .more,.js .drops{display:block}
@@ -29,12 +30,15 @@ h1{display:grid;font-size:min(14.2vw,8.3svh);line-height:1;margin-top:1.4svh;whi
 .city{margin-top:5px}
 .go{margin-top:auto;display:grid;justify-items:end}.go>*{grid-area:1/1;transition:opacity .3s,background .15s,transform .15s}#book{display:none}
 .js #book{display:inline-flex;opacity:0;visibility:hidden}.js .dry #book{opacity:1;visibility:visible}.dry #stop{opacity:0;visibility:hidden}.dry h1 .a{opacity:0}.dry h1 .b{opacity:1}
-.slab{position:relative;height:34vh;height:34svh;min-height:230px;background:#c9ccce url(img/con.webp) 42% 0/auto 100%;border-top:16px solid #23282d;border-bottom:10px solid #f4f2ef}
-.slab p{position:absolute;right:var(--pad);bottom:22px;font-weight:700;font-size:1.6rem;line-height:1.15;background:#fff;padding:6px 16px 10px}
-.up{position:absolute;inset:0 0 auto;padding:max(24px,min(9svh,14vw)) var(--pad) 0}.up h2{font-size:min(16vw,10svh)}.up p{max-width:23ch;margin-top:12px;font-size:1.35rem;line-height:1.35}
+.up{position:absolute;inset:0 0 auto;padding:max(24px,min(9svh,14vw)) var(--pad) 0}.up h2{font-size:min(16vw,10svh)}.up p{text-wrap:balance;max-width:23ch;margin-top:12px;font-size:1.35rem;line-height:1.35}
 /* the film itself needs scripts and movement */
 .js:not(.still) .stage{position:sticky;top:0;height:100vh;height:100lvh}
-.js:not(.still) .world{position:absolute;inset:auto 0 0;display:flex;flex-direction:column-reverse;will-change:transform}
+.js:not(.still) .world{position:absolute;inset:0}
+/* the camera goes into the light of the window and comes out on the roof; nothing moves against the finger */
+.js:not(.still) .stage{background:#f3f6f9}
+.js:not(.still) :is(.room,.roof){position:absolute;inset:0;height:auto}
+.js:not(.still) :is(.roof,.pics .l){will-change:opacity}/* a trace of opacity keeps the next picture decoded, so nothing sticks when it appears */
+.js:not(.still) .pics,.js:not(.still) .roof picture{will-change:transform}
 .roof{height:max(100vh,162vw);height:max(100lvh,162vw)}
 
 /* tool */
@@ -80,7 +84,6 @@ html.hc .fin h2,html.hc .up,html.hc .t h1,html.hc .city,html.hc .w2 h2{width:max
 :root{--pad:clamp(22px,3.4vw,64px)}
 .room img{object-position:100% 60%}.t{width:max-content;min-width:36vw}.n{position:absolute;inset:0 0 auto;width:100vw;padding:12px var(--pad)}.n nav{display:flex;gap:32px;margin-left:auto;margin-right:44px}.n nav a{text-decoration:none;padding:10px 0}.n nav a:hover{text-decoration:underline;text-underline-offset:6px}
 h1{font-size:min(6.3vw,14svh);margin-top:20svh}.city{font-size:1.4rem;margin-top:18px}.go{margin-top:28px;justify-items:start}
-.slab{height:44svh;background-size:max(100%,44svh*3.16) auto;background-position:0 0}.slab p{bottom:34px;font-size:2.1rem}
 .roof{height:max(100svh,56.25vw)}.up{padding-top:2.6vw}.up h2{font-size:min(7vw,15svh)}.up p{max-width:24vw;font-size:clamp(1.15rem,1.75vw,2rem);margin-top:8px}
 .fin h2{font-size:min(12vw,24svh);margin-top:4svh}
 }
@@ -97,3 +100,6 @@ footer{padding-bottom:30px}footer span{margin-left:auto}.bar{display:none}
 /* phones lying down */
 @media(max-height:520px) and (min-aspect-ratio:1/1){h1{margin-top:58px;font-size:min(6.3vw,17svh)}.go{margin-top:12px}.btn{min-height:50px}.city{margin-top:6px}.bar{display:none}.fin{min-height:0}.fin h2{margin-top:0}}
 @media print{.film{height:auto!important}.bar{display:none}}
+/* the parasol stays under the words */
+.js:not(.still) .roof img{object-position:50% 60%}
+@media(min-aspect-ratio:1/1){.up h2{font-size:min(5.7vw,15svh)}.js:not(.still) .roof img{object-position:50% 45%}}
