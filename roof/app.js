@@ -129,6 +129,7 @@ function render(){const a=answers(),r=solve(a);
  msg=`שלום, מטפטף אצלי מהתקרה ${WH[a.where]}.${said(a)}\nבאתר יצא: ${r.title}.\n${ask(a)}`;
  $('#live').textContent=[$('#rw').textContent,r.title].filter(Boolean).join(' ')+'. '+r.list.map(l=>l[0]).join(', ')}
 /* the browser may bring back earlier answers when the visitor returns with the back button */
-const back=()=>{$('#fon').hidden=q.above.value!=='roof';if(!pos&&q.where.value)place(...SPOT[q.where.value])};
+const moreq=$('#moreq');if(innerWidth>=900)moreq.open=true;/* there is room next to the photo */
+const back=()=>{if(q.when.value!=='na'||q.above.value!=='roof'||$$('[name=on]:checked').length)moreq.open=true;$('#fon').hidden=q.above.value!=='roof';if(!pos&&q.where.value)place(...SPOT[q.where.value])};
 addEventListener('pageshow',()=>{back();setTimeout(back,60)});
 umb.classList.add('new');layout();document.fonts&&document.fonts.ready.then(()=>{layout();onS()});onS();requestAnimationFrame(t=>{last=t;rain(t)})})();
