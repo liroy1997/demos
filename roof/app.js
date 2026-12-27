@@ -1,4 +1,4 @@
-(()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],H=document.documentElement;
+(()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],H=document.documentElement;H.classList.add('js');
 const mem={get(k){try{return localStorage.getItem('roof-'+k)}catch(e){}},set(k,v){try{localStorage.setItem('roof-'+k,v)}catch(e){}}};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),still=()=>H.classList.contains('still');
 /* display settings */
