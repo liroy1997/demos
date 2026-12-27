@@ -11,42 +11,76 @@ $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target
 let msg='';
 $$('[data-wa]').forEach(b=>b.addEventListener('click',()=>{if(pos)render();$('#wat').textContent=msg||'שלום, יש לי כתם רטיבות בתקרה ואשמח לדבר על איטום הגג.';$('#wa').showModal()}));
 
-/* film: the camera follows one drop through a cut of the building. World units: 1 = k px */
-const film=$('.film'),stage=$('.stage'),world=$('.world'),path=$('.w-line path'),svg=$('.w-line'),tip=$('.tip'),lab=$('.tip b'),caps=$$('.caps li');
-const W=2.327,Y={roof:1,mem:.05,gap:.016,con:.46,pla:.022,room:1.1635};
-const P=window.ROOF_POINTS||{x0:.80,yIn:.80,xc:.31,yb:.86};
-const ym=Y.roof+Y.mem+Y.gap/2,yc=Y.roof+Y.mem+Y.gap,yr=yc+Y.con+Y.pla,tot=yr+Y.room;
-let k=1,vw=1,vh=1,len=1,S=[],stops=[];
+/* film: the camera follows one drop through a cut of the building. World units: 1 = k px.
+   Drawn on a canvas in the screen's real density, only the part that is in view. */
+const film=$('.film'),stage=$('.stage'),cv=$('.world'),cx=cv.getContext('2d'),tip=$('.tip'),lab=$('.tip b'),caps=$$('.caps li'),hero=$('.hero'),dot=$('.dot');
+const W=2.327,Y={roof:1,mem:.05,gap:.016,con:.46,pla:.022,room:1.1635},SKY=.5;
+const P=window.ROOF_POINTS,ym=Y.roof+Y.mem+Y.gap/2,yc=Y.roof+Y.mem+Y.gap,yr=yc+Y.con+Y.pla,tot=yr+Y.room;
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),still=()=>H.classList.contains('still');
+/* which part of the full width each file covers. Phones get narrower and taller files */
+const FILES={big:{roof:[0,1],mem:[0,1],con:[0,1],room:[0,1],stain:[0,1]},tall:{'roof-m':[.2,1],sky:[.6055,1],mem:[0,1],'con-m':[.2,1],'room-m':[.2,.64],room:[0,1],stain:[0,1]}};
+const pic={};
+let tall=false,k=1,vw=1,vh=1,vs=1,d=1,len=1,S=[],stops=[],line=null,from=[0,0],small=.45,last='';
+const viaImg=n=>new Promise((y,x)=>{const i=new Image;i.onload=()=>y(i);i.onerror=x;i.src='img/'+n+'.webp'});
+const load=n=>{if(pic[n])return;pic[n]={};fetch('img/'+n+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)).catch(()=>viaImg(n)).then(i=>{pic[n].i=i;still()?layout():draw(true)}).catch(()=>{})};
 /* the line across the four opening pictures */
 const HL={dk:[[90,0],[90,42],[37.6,42],[37.6,68],[10.7,68],[10.7,86]],mb:[[62,0],[62,36],[51,36],[51,74.5],[44,74.5],[44,93]]};
 function heroLine(){const t=$('.tiles');for(const c in HL)$('.'+c+' path',t).setAttribute('d','M'+HL[c].map(([x,y])=>`${x/100*t.clientWidth} ${y/100*t.clientHeight}`).join(' L'))}
-function layout(){heroLine();const still=H.classList.contains('still');vw=film.clientWidth;vh=still?0:stage.clientHeight;
- k=still?vw/W:Math.max(vh,vw*1.25/W);
- const w=W*k,set=(s,y,h)=>{const e=$(s).style;e.width=w+'px';e.top=y*k+'px';e.height=h*k+'px'};
- world.style.width=w+'px';world.style.height=tot*k+'px';
- set('.w-roof',0,Y.roof);set('.w-mem',Y.roof,Y.mem);set('.w-gap',Y.roof+Y.mem,Y.gap);set('.w-con',yc,Y.con);set('.w-pla',yc+Y.con,Y.pla);set('.w-room',yr,Y.room);
- const ws=$('.w-stain').style;ws.width=.44*k+'px';ws.height=.17*k+'px';ws.left=(P.crack.at(-1)[0]*W-.22)*k+'px';ws.top=(yr+.02)*k+'px';
- const x0=P.x0*W,yb=yr+P.yb*Y.room;
- const z=([x,y])=>`${(x*k).toFixed(1)} ${(y*k).toFixed(1)}`,cr=P.crack.map(([x,y])=>[x*W,yc+y*Y.con]),end=cr.at(-1)[0];
- path.setAttribute('d','M'+[[x0,0],[x0,P.yIn],[x0-.012,ym],[cr[0][0],ym],...cr,[end,yr],[end,yb]].map(z).join(' L'));
- len=path.getTotalLength();
- /* length at which each caption starts */
- const at=f=>{for(let i=0;i<=200;i++){const o=path.getPointAtLength(len*i/200),p={x:o.x/k,y:o.y/k};if(f(p))return i/200}return 1};
- stops=[0,at(p=>p.y>Y.roof-.06),at(p=>p.x<x0-.12),at(p=>p.y>yc+.02),at(p=>p.y>yr+.16)];
- S=Array.from({length:401},(_,i)=>{const p=path.getPointAtLength(len*i/400);return[p.x/k,p.y/k]});
- path.style.strokeDasharray=still?'none':len+' '+len;
- if(still){film.style.height='';world.style.transform='none';path.style.strokeDashoffset=0;tip.style.transform=`translate(${S[400][0]*k}px,${S[400][1]*k}px)`;lab.classList.remove('on');return}
- film.style.height=Math.round(vh+len*1.02)+'px';draw()}
-const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-function draw(){if(H.classList.contains('still'))return;
+function layout(){
+ heroLine();
+ const st=still();vw=film.clientWidth;tall=innerWidth<=1100&&matchMedia('(orientation:portrait)').matches;
+ const over=tall&&!st;
+ vh=stage.clientHeight;vs=over?hero.clientHeight:vh;
+ k=st?(tall?vw/1.15:vw/W):over?Math.max(vs*.72,vw/(.35*W)):Math.max(vh,vw*1.25/W);
+ const x0=P.x0*W,yb=yr+P.yb*Y.room,cr=P.crack.map(([x,y])=>[x*W,yc+y*Y.con]),end=cr.at(-1)[0];
+ /* on a phone the drop starts as the full stop of the headline */
+ let y0=0;
+ if(over){const r=dot.getBoundingClientRect(),q=hero.getBoundingClientRect(),fs=parseFloat(getComputedStyle(dot).fontSize);small=Math.min(1,fs*.0088);from=[r.left+r.width/2,r.top-q.top+r.height*.79-fs*.07];y0=from[1]/k-SKY}
+ const pts=[[x0,y0],[x0,P.yIn],[x0-.012,ym],[cr[0][0],ym],...cr,[end,yr],[end,yb]],at=[0];
+ for(let i=1;i<pts.length;i++)at[i]=at[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+ len=at.at(-1);
+ let g=0;
+ S=Array.from({length:601},(_,n)=>{const l=len*n/600;while(g<pts.length-2&&at[g+1]<l)g++;const f=Math.min(1,(l-at[g])/(at[g+1]-at[g]));return[pts[g][0]+(pts[g+1][0]-pts[g][0])*f,pts[g][1]+(pts[g+1][1]-pts[g][1])*f]});
+ line=new Path2D;pts.forEach((p,i)=>i?line.lineTo(p[0],p[1]):line.moveTo(p[0],p[1]));
+ /* where on the way each caption starts */
+ const first=f=>Math.max(0,S.findIndex(f))/600;
+ stops=[0,first(p=>p[1]>Y.roof-.06),first(p=>p[0]<x0-.12),first(p=>p[1]>yc+.02),first(p=>p[1]>yr+.16)];
+ const ch=st?tot*k:vh;d=Math.min(devicePixelRatio||1,3,Math.sqrt(9e6/(vw*ch)));
+ cv.style.height=ch+'px';
+ const a=Math.round(vw*d),b=Math.round(ch*d);if(cv.width!==a||cv.height!==b){cv.width=a;cv.height=b}
+ for(const n in FILES[tall?'tall':'big'])if(!(tall&&n===(st?'room-m':'room'))&&!(st&&n==='sky'))load(n);
+ if(st){film.style.height='';const tx=tall?(.602*W-.575)*k:0,e=S[600];paint(tx,0,1,ch);tip.style.transform=`translate(${e[0]*k-tx}px,${e[1]*k}px)`;lab.classList.remove('on');return}
+ film.style.height=Math.round(vh+len*k*(over?1.55:1.02))+'px';draw(true)}
+function paint(tx,ty,q,ch){
+ const F=FILES[tall?'tall':'big'],s=tall?'-m':'',X0=tx/k,X1=(tx+vw)/k,Y0=ty/k,Y1=(ty+ch)/k;
+ cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#d5d9dc';cx.fillRect(0,0,cv.width,cv.height);
+ cx.setTransform(d*k,0,0,d*k,-tx*d,-ty*d);cx.imageSmoothingQuality='high';
+ const im=(n,y,h,x,w)=>{const p=pic[n]&&pic[n].i;if(!p)return;const[a,b]=F[n],gx=x??a*W,gw=w??(b-a)*W,l=Math.max(gx,X0),r=Math.min(gx+gw,X1),t=Math.max(y,Y0),o=Math.min(y+h,Y1);if(r<=l||o<=t)return;
+  cx.drawImage(p,(l-gx)/gw*p.width,(t-y)/h*p.height,(r-l)/gw*p.width,(o-t)/h*p.height,l,t,r-l,o-t)};
+ const band=(y,h,c)=>{const g=cx.createLinearGradient(0,y,0,y+h);c.forEach(([o,v])=>g.addColorStop(o,v));cx.fillStyle=g;cx.fillRect(X0,y,X1-X0,h+1/k)};
+ im('roof'+s,0,Y.roof);if(tall){im('sky',-SKY,SKY+.25);
+  /* the extra sky starts where most phones need it; mirror its edge when a screen shows a little more */
+  const p=pic.sky&&pic.sky.i,e=F.sky[0]*W,g=e-X0;if(p&&g>0){const w=(F.sky[1]-F.sky[0])*W;cx.save();cx.translate(2*e,0);cx.scale(-1,1);cx.drawImage(p,0,0,g/w*p.width,p.height,e-1/k/d,-SKY,g+1/k/d,SKY+.25);cx.restore()}}
+ band(yr,Y.room,[[0,'#8d9091'],[1,'#6b6e6f']]);im(still()?'room':'room'+s,yr,Y.room);
+ band(Y.roof,Y.mem,[[0,'#20272a'],[1,'#20272a']]);im('mem',Y.roof,Y.mem);
+ band(Y.roof+Y.mem,Y.gap,[[0,'#0d1416'],[.4,'#7d9097'],[.55,'#c9d6da'],[1,'#5a6a6e']]);
+ band(yc,Y.con,[[0,'#a9aba8'],[1,'#a9aba8']]);im('con'+s,yc,Y.con);
+ band(yc+Y.con,Y.pla,[[0,'#b9bab6'],[1,'#e9e9e5']]);
+ cx.globalCompositeOperation='multiply';im('stain',yr+.02,.17,P.crack.at(-1)[0]*W-.22,.44);cx.globalCompositeOperation='source-over';
+ cx.lineWidth=(tall?6:7)/k;cx.lineJoin=cx.lineCap='round';cx.strokeStyle='#FF5A1F';cx.setLineDash([Math.max(1e-4,len*q),99]);cx.stroke(line);cx.setLineDash([])}
+function draw(force){
+ if(still())return;
  const r=film.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;
- const p=cl(-r.top/(r.height-vh),0,1),q=.035+p*.965,i=q*400,a=Math.floor(i),f=i-a,A=S[a],B=S[Math.min(400,a+1)],x=A[0]+(B[0]-A[0])*f,y=A[1]+(B[1]-A[1])*f;
- const w=W*k,h=tot*k,tx=cl(x*k-vw*.5,0,w-vw),ty=cl(y*k-vh*.5,0,h-vh);
- world.style.transform=`translate3d(${-tx}px,${-ty}px,0)`;path.style.strokeDashoffset=len*(1-q);tip.style.transform=`translate(${x*k}px,${y*k}px)`;
- const m=(P.x0*W-x)/(P.x0*W-P.crack[0][0]*W)*4,on=y>ym-.01&&m>.25;lab.classList.toggle('on',on&&y<yc+.14);if(on)lab.textContent=m>3.9?'4 מטר הצידה':`${m.toFixed(1)} מטר הצידה`;
- let c=0;stops.forEach((s,n)=>{if(q>=s)c=n});caps.forEach((e,n)=>e.classList.toggle('on',n===c));$('.caps').dataset.c=c}
-let t=0;const bar=$('#bar'),hero=$('.hero'),mark=$('#mark'),fin=$('.fin');
-function onS(){if(t)return;t=requestAnimationFrame(()=>{t=0;draw();const h=hero.getBoundingClientRect(),m=mark.getBoundingClientRect(),n=innerHeight;bar.classList.toggle('on',h.bottom<n*.4&&!(m.top<n*.8&&m.bottom>n*.3)&&fin.getBoundingClientRect().top>n*.55)})}
+ const p=cl(-r.top/(r.height-vh),0,1),q=tall?p:.035+p*.965,i=q*600,a=Math.floor(i),f=i-a,A=S[a],B=S[Math.min(600,a+1)],x=A[0]+(B[0]-A[0])*f,y=A[1]+(B[1]-A[1])*f;
+ const e=tall?cl(p/.16,0,1):1,ease=e*e*(3-2*e),ax=tall?from[0]+(vw*.5-from[0])*ease:vw*.5;
+ const tx=cl(x*k-ax,0,W*k-vw),ty=cl(y*k-vs*.5,tall?-SKY*k:0,tot*k-vh),key=[tx,ty,q].join();
+ if(force===true||key!==last){last=key;paint(tx,ty,q,vh)}
+ tip.style.transform=`translate(${x*k-tx}px,${y*k-ty}px) scale(${tall?small+(1-small)*ease:1})`;
+ const m=(P.x0*W-x)/(P.x0*W-P.crack[0][0]*W)*4,on=y>ym-.01&&m>.25&&y<yc+.14;lab.classList.toggle('on',on);if(on)lab.textContent=m>3.9?'4 מטר הצידה':`${m.toFixed(1)} מטר הצידה`;
+ let c=0;stops.forEach((s,n)=>{if(q>=s)c=n});if(tall&&-r.top<vs*.62)c=-1;
+ caps.forEach((el,n)=>el.classList.toggle('on',n===c))}
+let t=0;const bar=$('#bar'),mark=$('#mark'),fin=$('.fin');
+function onS(){if(t)return;t=requestAnimationFrame(()=>{t=0;draw();const m=mark.getBoundingClientRect(),n=innerHeight;bar.classList.toggle('on',(innerWidth<=1100?film:hero).getBoundingClientRect().bottom<n*.4&&!(m.top<n*.8&&m.bottom>n*.3)&&fin.getBoundingClientRect().top>n*.55)})}
 addEventListener('scroll',onS,{passive:true});addEventListener('resize',()=>{layout();onS()});
 
 /* the tool */
