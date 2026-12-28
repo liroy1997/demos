@@ -19,13 +19,15 @@ const ha=$('h1 .a'),hb=$('h1 .b'),stop=$('#stop'),book=$('#book'),wideQ=matchMed
 const first=$('.room img'),rest=()=>$$('[data-src],[data-srcset]').forEach(e=>{if(e.dataset.srcset)e.srcset=e.dataset.srcset;else e.src=e.dataset.src});if(first.complete)rest();else{first.addEventListener('load',rest,{once:true});first.addEventListener('error',rest,{once:true})}
 let cur=0,goal=0,vw=1,vh=1,d=1,A=1,climb=0,hold=0,p=0,drops=[],seen=true,isDry=null,auto=0,lw=innerWidth,spot=null,stillDry=false,T=[1,0,0],X0=0,X1=756;
 /* drops live on the coordinates of the upright picture (756 x 1344); the wide one is the same room, enlarged by 1/1.084 */
-function layout(){
+/* keep: only the visible height changed a little (address bar, app frame), so the length of the film stays and nothing below it moves */
+function layout(keep){
  vw=room.clientWidth;vh=room.clientHeight;d=Math.min(devicePixelRatio||1,2,Math.sqrt(3e6/(vw*vh)));cv.width=Math.round(vw*d);cv.height=Math.round(vh*d);
  if(wideQ.matches){const W=1660,Hh=756,k=Math.max(vw/W,vh/Hh);T=[k/1.084,(vw-W*k)+348*k/1.084,(vh-Hh*k)*.6-436*k/1.084];X0=-348;X1=1240}
  else{const k=Math.max(vw/756,vh/1344);T=[k,(vw-756*k)/2,vh-1344*k];X0=0;X1=756}
  const n=Math.round(Math.min(330,170*(X1-X0)/756));drops=Array.from({length:n},()=>mk(true));
+ if(!keep)H.style.setProperty('--h',vh+'px');
  if(still()){film.style.height='';clearTimeout(lt);[pics,sky,text,room,roof,base,cv,...L].forEach(e=>e.removeAttribute('style'));p=stillDry?1:0;lk=-1;show();paint();return}
- A=vh;climb=vh*.95;hold=vh*.05;film.style.height=Math.round(vh+A+climb+hold)+'px';
+ if(!keep){A=vh;climb=vh*.95;hold=vh*.12;film.style.height=Math.round(vh+A+climb+hold)+'px'}
  pics.style.transformOrigin=`${T[0]*396+T[1]}px ${T[0]*560+T[2]}px`;/* the middle of the window */
  scrollFrame();cur=goal;draw()}
 /* a drop falls on the umbrella where there is one, otherwise on the floor */
@@ -48,13 +50,16 @@ const settle=()=>{clearTimeout(timer);if(!still()&&!auto&&!past&&p>=ST[0]&&p<ST[
 function show(){if(p<ST[0]||p>=ST[2])past=false;L.forEach((im,i)=>im.style.opacity=still()?(i===2&&p?1:0):past||p>=ST[i]?1:.001);
  if(!still()){const k=(past?3:ST.filter(x=>p>=x).length)+(p<.29?0:10);if(k!==lk){lk=k;layers()}}
  const y=still()?p>0:past||p>=ST[2]&&!auto;if(y===isDry)return;isDry=y;room.classList.toggle('dry',y);ha.setAttribute('aria-hidden',y);hb.setAttribute('aria-hidden',!y)}
-/* the picture follows the scroll softly, so the steps of a mouse wheel do not show */
+/* the picture follows the steps of a mouse wheel softly; under a finger it answers in the same frame */
+let soft=false;addEventListener('wheel',()=>soft=true,{passive:true});addEventListener('touchstart',()=>soft=false,{passive:true});
 function scrollFrame(){if(still())return;const s=-film.getBoundingClientRect().top;goal=cl(s,0,A+climb+hold);if(innerWidth===lw)spot=s<=0||s>A+climb+hold?null:s<A?[0,s/A]:[1,(s-A)/(climb+hold)];settle()}
-function follow(dt){if(still()||cur===goal)return;cur+=(goal-cur)*(1-Math.exp(-dt/75));if(Math.abs(goal-cur)<.3)cur=goal;draw();if(cur===goal)settle()}
+function follow(dt){if(still()||cur===goal)return;cur=soft?cur+(goal-cur)*(1-Math.exp(-dt/75)):goal;if(Math.abs(goal-cur)<.3)cur=goal;draw();if(cur===goal)settle()}
 const ease=v=>{v=cl(v,0,1);return v*v*(3-2*v)};
 /* only the pictures in use stay in the frame: the current one, the next one, and nothing under a picture that covers them */
 const vis=(e,v)=>{const x=v?'':'hidden';if(e.style.visibility!==x)e.style.visibility=x},base=$('.room .pics>picture');
-function layers(){const n=past?3:ST.filter(x=>p>=x).length;clearTimeout(lt);L.forEach((im,i)=>{if(i<=n)vis(im,true)});vis(base,true);vis(cv,p<.29);lt=setTimeout(()=>{L.forEach((im,i)=>vis(im,still()||i===n-1||i===n));vis(base,still()||n<1)},n===ln?0:320);ln=n}
+/* open a picture before its turn, away from the scroll */
+const ahead=im=>im&&im.decode?im.decode().catch(()=>{}):Promise.resolve(),roofImg=$('.roof img');
+function layers(){const n=past?3:ST.filter(x=>p>=x).length;clearTimeout(lt);L.forEach((im,i)=>{if(i<n)vis(im,true)});if(n!==ln){const m=n;ahead(L[n]).then(()=>{if(ln===m&&!still()&&L[m])vis(L[m],true);return ahead(L[m+1]||roofImg)});if(n>=2)ahead(roofImg)}vis(base,true);vis(cv,p<.29);lt=setTimeout(()=>{L.forEach((im,i)=>{if(i!==n)vis(im,still()||i===n-1)});vis(base,still()||n<1)},n===ln?0:320);ln=n}
 function draw(){const q=cl(cur/A,0,1),g=cl((cur-A*.92)/(climb+A*.08),0,1),z=cl((cur-A*.92)/(climb+hold+A*.08),0,1);if(q!==p){p=q;if(p>=.29)paint()}show();
  pics.style.transform=`scale(${(1+.06*cl(cur/A,0,1)+1.1*g*g).toFixed(4)})`;pics.style.opacity=1-ease((g-.2)/.4);text.style.opacity=1-cl(g/.2,0,1);text.style.pointerEvents=g>.12?'none':'';vis(pics,g<.62);
  const o=ease((g-.38)/.57);roof.style.pointerEvents=o<.5?'none':'';roof.style.opacity=Math.max(o,.001);vis(roof,p>.8);sky.style.transform=`scale(${(1.14-.14*z).toFixed(4)})`}
@@ -69,9 +74,9 @@ stop.addEventListener('click',()=>{if(still()){stillDry=true;p=1;show();paint();
  const go=t=>{if(auto!==me){H.style.scrollBehavior='';return}const f=cl((t-t0)/2600,0,1),e=f<.5?2*f*f:1-2*(1-f)*(1-f);scrollTo(0,a+(b-a)*e);if(f<1)requestAnimationFrame(go);else{H.style.scrollBehavior='';auto=0;show();book.focus({preventScroll:true})}};requestAnimationFrame(go)});
 new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(film);
 const bar=$('#bar'),mark=$('#mark'),fin=$('#fin');
-function onS(){scrollFrame();const m=mark.getBoundingClientRect(),n=innerHeight;bar.classList.toggle('on',film.getBoundingClientRect().bottom<n*.4&&!(m.top<n*.8&&m.bottom>n*.3)&&fin.getBoundingClientRect().top>n*.55)}
+function onS(){scrollFrame();const m=mark.getBoundingClientRect(),n=H.clientHeight;bar.classList.toggle('on',film.getBoundingClientRect().bottom<n*.4&&!(m.top<n*.8&&m.bottom>n*.3)&&fin.getBoundingClientRect().top>n*.55)}
 addEventListener('scroll',onS,{passive:true});/* turning the phone keeps the place in the film */
-addEventListener('resize',()=>{if(innerWidth===lw&&room.clientHeight===vh)return;const k=innerWidth!==lw&&!still()&&spot;layout();
+addEventListener('resize',()=>{if(innerWidth===lw&&(still()||room.clientHeight===vh))return;const same=innerWidth===lw&&Math.abs(room.clientHeight-A)<A*.25;if(same){layout(true);return}const k=!still()&&spot;layout();
  const end=()=>{lw=innerWidth;onS()};if(!k){end();return}
  H.style.scrollBehavior='auto';const go=()=>scrollTo(0,film.offsetTop+(k[0]?A+k[1]*(climb+hold):k[1]*A));go();requestAnimationFrame(()=>{go();H.style.scrollBehavior='';end()})});
 
@@ -132,4 +137,4 @@ function render(){const a=answers(),r=solve(a);
 const moreq=$('#moreq');if(innerWidth>=900)moreq.open=true;/* there is room next to the photo */
 const back=()=>{if(q.when.value!=='na'||q.above.value!=='roof'||$$('[name=on]:checked').length)moreq.open=true;$('#fon').hidden=q.above.value!=='roof';if(!pos&&q.where.value)place(...SPOT[q.where.value])};
 addEventListener('pageshow',()=>{back();setTimeout(back,60)});
-umb.classList.add('new');layout();document.fonts&&document.fonts.ready.then(()=>{layout();onS()});onS();requestAnimationFrame(t=>{last=t;rain(t)})})();
+umb.classList.add('new');layout();document.fonts&&document.fonts.ready.then(onS);onS();requestAnimationFrame(t=>{last=t;rain(t)})})();
